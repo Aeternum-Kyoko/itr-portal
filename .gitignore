@@ -1,0 +1,30 @@
+# Dependencies
+backend/node_modules/
+frontend/node_modules/
+
+# Build output
+frontend/.next/
+frontend/tsconfig.tsbuildinfo
+backend/dist/
+backend/logs/
+backend/uploads/
+
+# Environment files
+.env
+backend/.env
+frontend/.env.local
+
+# Portable PostgreSQL data & binaries
+postgres-portable/data/
+postgres-portable/pgsql/
+postgres-portable/postgres.zip
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# Misc unrelated folder
+Voice activation/

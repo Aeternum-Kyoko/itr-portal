@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import { articleController } from '../controllers/article.controller';
+import { authenticate } from '../middleware/auth.middleware';
+import { requireAdmin } from '../middleware/rbac.middleware';
+const router = Router();
+router.get('/', articleController.list.bind(articleController));
+router.get('/categories', articleController.getCategories.bind(articleController));
+router.get('/:slug', articleController.getBySlug.bind(articleController));
+router.post('/', authenticate, requireAdmin, articleController.create.bind(articleController));
+router.put('/:id', authenticate, requireAdmin, articleController.update.bind(articleController));
+router.delete('/:id', authenticate, requireAdmin, articleController.remove.bind(articleController));
+export default router;

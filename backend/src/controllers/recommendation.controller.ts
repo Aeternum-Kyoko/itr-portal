@@ -1,0 +1,16 @@
+import { Response, NextFunction } from 'express';
+import { AuthenticatedRequest } from '../middleware/auth.middleware';
+import { sendSuccess } from '../utils/response.utils';
+import { generateRecommendations, IncomeProfile } from '../services/recommendationEngine.service';
+
+export class RecommendationController {
+  async generate(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const profile: IncomeProfile = req.body;
+      const result = generateRecommendations(profile);
+      sendSuccess(res, result, 'Recommendations generated');
+    } catch (err) { next(err); }
+  }
+}
+
+export const recommendationController = new RecommendationController();
