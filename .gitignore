@@ -13,6 +13,7 @@ backend/uploads/
 .env
 backend/.env
 frontend/.env.local
+ml-service/.env
 
 # Portable PostgreSQL data & binaries
 postgres-portable/data/
@@ -28,3 +29,16 @@ Thumbs.db
 
 # Misc unrelated folder
 Voice activation/
+
+# Python
+ml-service/venv/
+ml-service/__pycache__/
+ml-service/models_store/
+
+# Report build artifacts
+report/main.aux
+report/main.lof
+report/main.log
+report/main.lot
+report/main.out
+report/main.toc

@@ -49,59 +49,55 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/3 right-1/4 w-[500px] h-[500px] bg-purple-600/8 rounded-full blur-3xl" />
-      </div>
-
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold">₹</div>
-            <span className="font-bold text-xl gradient-text">ITR Portal</span>
+            <div className="w-10 h-10 rounded-xl bg-secondary border border-border flex items-center justify-center text-foreground font-semibold text-lg">₹</div>
+            <span className="font-semibold text-xl text-foreground">CAOS</span>
           </Link>
-          <h1 className="text-2xl font-bold mb-2">Create your account</h1>
-          <p className="text-muted-foreground">Start your tax learning journey today — it&apos;s free</p>
+          <h1 className="text-2xl font-semibold text-foreground mb-1">Create your account</h1>
+          <p className="text-muted-foreground text-[14px]">Start your tax learning journey today — it&apos;s free</p>
         </div>
 
-        <div className="glass rounded-2xl p-8 border border-white/10">
+        <div className="glass-card rounded-2xl p-8">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {error && (
-              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">{error}</div>
+              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-[13px]">{error}</div>
             )}
 
             <div>
-              <label className="block text-sm font-medium mb-1.5">Full Name</label>
+              <label className="block text-[13px] font-medium text-foreground mb-1.5">Full Name</label>
               <input
                 {...register('name')}
                 type="text"
                 id="name"
                 placeholder="Arjun Sharma"
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+                className="w-full px-4 py-3 bg-secondary border border-border rounded-xl text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
               />
-              {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name.message}</p>}
+              {errors.name && <p className="mt-1 text-[12px] text-red-400">{errors.name.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1.5">Email Address</label>
+              <label className="block text-[13px] font-medium text-foreground mb-1.5">Email Address</label>
               <input
                 {...register('email')}
                 type="email"
                 id="email"
                 placeholder="you@example.com"
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+                className="w-full px-4 py-3 bg-secondary border border-border rounded-xl text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
               />
-              {errors.email && <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>}
+              {errors.email && <p className="mt-1 text-[12px] text-red-400">{errors.email.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1.5">Password</label>
+              <label className="block text-[13px] font-medium text-foreground mb-1.5">Password</label>
               <div className="relative">
                 <input
                   {...register('password')}
                   type={showPassword ? 'text' : 'password'}
                   id="password"
                   placeholder="Create a strong password"
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all pr-12"
+                  className="w-full px-4 py-3 bg-secondary border border-border rounded-xl text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors pr-12"
                 />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -110,8 +106,8 @@ export default function RegisterPage() {
               {password && (
                 <div className="mt-2 space-y-1">
                   {passwordChecks.map((c, i) => (
-                    <div key={i} className={`flex items-center gap-1.5 text-xs ${c.ok ? 'text-green-400' : 'text-muted-foreground'}`}>
-                      <CheckCircle className={`w-3 h-3 ${c.ok ? 'text-green-400' : 'text-muted-foreground'}`} />
+                    <div key={i} className={`flex items-center gap-1.5 text-[12px] ${c.ok ? 'text-green-500' : 'text-muted-foreground'}`}>
+                      <CheckCircle className={`w-3 h-3 ${c.ok ? 'text-green-500' : 'text-muted-foreground'}`} />
                       {c.label}
                     </div>
                   ))}
@@ -120,31 +116,31 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1.5">Confirm Password</label>
+              <label className="block text-[13px] font-medium text-foreground mb-1.5">Confirm Password</label>
               <input
                 {...register('confirmPassword')}
                 type="password"
                 id="confirm-password"
                 placeholder="Repeat your password"
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
+                className="w-full px-4 py-3 bg-secondary border border-border rounded-xl text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
               />
-              {errors.confirmPassword && <p className="mt-1 text-xs text-red-400">{errors.confirmPassword.message}</p>}
+              {errors.confirmPassword && <p className="mt-1 text-[12px] text-red-400">{errors.confirmPassword.message}</p>}
             </div>
 
             <button
               type="submit"
               disabled={isLoading}
               id="register-submit"
-              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 text-white rounded-xl font-semibold transition-all"
+              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground rounded-full font-medium text-[14px] transition-colors"
             >
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Create Account <ArrowRight className="w-4 h-4" /></>}
             </button>
           </form>
         </div>
 
-        <p className="text-center text-sm text-muted-foreground mt-6">
+        <p className="text-center text-[13px] text-muted-foreground mt-6">
           Already have an account?{' '}
-          <Link href="/auth/login" className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">Sign in</Link>
+          <Link href="/auth/login" className="text-primary hover:opacity-80 font-medium transition-opacity">Sign in</Link>
         </p>
       </div>
     </div>

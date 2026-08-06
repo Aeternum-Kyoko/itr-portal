@@ -1,19 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import { useAuthStore } from '@/store/authStore';
-import { userApi, casesApi, leaderboardApi } from '@/lib/api';
+import { userApi, casesApi, leaderboardApi, attemptsApi } from '@/lib/api';
 import { formatCurrency, getScoreColor, getDifficultyColor, formatDate } from '@/lib/utils';
 import Link from 'next/link';
 import {
   TrendingUp, BookOpen, Trophy, Target, Award, ArrowRight, Zap,
-  CheckCircle, XCircle, Calendar, BarChart3, Sparkles
+  CheckCircle, XCircle, Calendar, BarChart3, Sparkles, Briefcase
 } from 'lucide-react';
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
+  XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, RadialBarChart, RadialBar, AreaChart, Area
 } from 'recharts';
-import { WebsiteFlowTour } from '@/components/WebsiteFlowTour';
+import { CountUp } from '@/components/CountUp';
+import { ActivityHeatmap } from '@/components/ActivityHeatmap';
+
+// Lazy load heavy AI component (reduces initial JS bundle by ~40%)
+const AIInsightsDashboard = dynamic(() =>
+  import('@/components/AIInsightsDashboard').then(m => m.AIInsightsDashboard),
+  { loading: () => <div className="glass-card rounded-2xl p-6 animate-pulse h-64" />, ssr: false }
+);
 
 interface UserStats {
   totalAttempts: number;
@@ -22,6 +30,9 @@ interface UserStats {
   badges: Array<{ badge: { name: string; icon: string } }>;
   quizTotal: number;
   scoreHistory: Array<{ score: number; date: string }>;
+  totalCaseStudyAttempts?: number;
+  completedCaseStudies?: number;
+  caseStudyAvgScore?: number;
 }
 
 interface LeaderboardEntry {
@@ -40,25 +51,35 @@ interface PracticeCase {
   tags: string[];
 }
 
+interface InProgressAttempt {
+  id: string;
+  status: string;
+  createdAt: string;
+  practiceCase?: { id: string; title: string; difficulty: string };
+}
+
 export default function DashboardPage() {
   const { user } = useAuthStore();
   const [stats, setStats] = useState<UserStats | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [cases, setCases] = useState<PracticeCase[]>([]);
+  const [inProgress, setInProgress] = useState<InProgressAttempt[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showTour, setShowTour] = useState(false);
 
   useEffect(() => {
     const loadData = async () => {
       try {
-        const [statsRes, leaderRes, casesRes] = await Promise.all([
+        const [statsRes, leaderRes, casesRes, attemptsRes] = await Promise.all([
           userApi.getStats(),
           leaderboardApi.get(5),
           casesApi.list({ limit: 3 }),
+          attemptsApi.myAttempts(1, 5).catch(() => ({ data: { data: [] } })),
         ]);
         setStats(statsRes.data.data);
         setLeaderboard(leaderRes.data.data);
         setCases(casesRes.data.data || []);
+        const allAttempts = attemptsRes.data.data?.attempts || attemptsRes.data.data || [];
+        setInProgress(allAttempts.filter((a: any) => a.status === 'IN_PROGRESS' || a.status === 'STARTED'));
       } catch (err) {
         console.error('Failed to load dashboard data', err);
       } finally {
@@ -68,9 +89,22 @@ export default function DashboardPage() {
     loadData();
   }, []);
 
+  const activityData = useMemo(() => {
+    const map = new Map<string, number>();
+    (stats?.scoreHistory || []).forEach((s) => {
+      const date = s.date.split('T')[0];
+      map.set(date, (map.get(date) || 0) + 1);
+    });
+    (inProgress || []).forEach((a) => {
+      const date = a.createdAt.split('T')[0];
+      map.set(date, (map.get(date) || 0) + 1);
+    });
+    return Array.from(map.entries()).map(([date, count]) => ({ date, count }));
+  }, [stats, inProgress]);
+
   if (loading) return (
     <div className="p-8 flex items-center justify-center min-h-screen">
-      <div className="w-10 h-10 border-3 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+      <div className="w-8 h-8 border-2 border-muted-foreground/30 border-t-foreground rounded-full animate-spin" />
     </div>
   );
 
@@ -79,231 +113,277 @@ export default function DashboardPage() {
     score: s.score,
   })) || [];
 
-  const radialData = [{ name: 'Score', value: stats?.avgScore || 0, fill: '#6366f1' }];
+  const radialData = [{ name: 'Score', value: stats?.avgScore || 0, fill: 'hsl(211, 100%, 50%)' }];
 
   return (
-    <div className="p-8 space-y-8 animate-fade-in relative">
-      {/* Background Orbs */}
-      <div className="glow-orb w-[500px] h-[500px] bg-indigo-600 top-[-50px] right-[-50px]" />
-      <div className="glow-orb w-[400px] h-[400px] bg-purple-600 bottom-[10%] left-[10%]" />
-
-      <WebsiteFlowTour autoOpen={showTour} key={showTour ? 'open' : 'closed'} />
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="p-6 lg:p-12 max-w-7xl mx-auto space-y-12 page-fade">
+      {/* Header — iOS large title */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-foreground flex items-center gap-2">
-            Welcome back, {user?.name?.split(' ')[0]}! <span className="animate-bounce">👋</span>
+          <p className="text-[13px] font-medium text-muted-foreground mb-1">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1 className="text-4xl font-semibold tracking-tight text-foreground">
+            Welcome back, {user?.name?.split(' ')[0]}
           </h1>
-          <p className="text-muted-foreground mt-1 text-sm">Ready to practice Indian Income Tax filing today?</p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setShowTour(true)}
-            className="btn-real-amber px-4 py-2.5 text-xs flex items-center gap-2"
-          >
-            <Zap className="w-4 h-4 fill-white" />
-            <span>Replay Website Tour</span>
-          </button>
-          <Link href="/practice" className="btn-real-primary px-5 py-2.5 text-xs flex items-center gap-2">
-            <BookOpen className="w-4 h-4" />
-            <span>Practice Now</span>
-          </Link>
-        </div>
+        <Link href="/practice" className="btn-real-primary px-6 py-2.5 text-[13px] inline-flex items-center gap-2 self-start sm:self-auto">
+          <span>Practice Now</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
 
-      {/* Website Flow Roadmap Stepper Card */}
-      <div className="glass-panel rounded-3xl p-6 border border-indigo-500/40 bg-gradient-to-r from-indigo-950/30 via-purple-950/20 to-background shadow-2xl">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md">
-              <Zap className="w-4 h-4 fill-white" />
-            </div>
-            <div>
-              <h3 className="font-bold text-sm text-foreground">Website Guided Flow & Roadmap</h3>
-              <p className="text-xs text-muted-foreground">Follow this step-by-step path to complete your Indian Income Tax learning</p>
-            </div>
-          </div>
-          <span className="text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30 shadow-sm">
-            Active Journey
-          </span>
+      {/* Guided flow — quiet numbered checklist */}
+      <div className="glass-card rounded-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b flex items-center justify-between">
+          <h3 className="text-[15px] font-semibold text-foreground">Your learning journey</h3>
+          <span className="text-[12px] text-muted-foreground">5 steps</span>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-border">
           {[
-            { step: '1', title: 'Account Ready', desc: 'Logged in & active', href: '#', done: true, color: 'border-emerald-500/40 bg-emerald-500/10' },
-            { step: '2', title: 'Pick Scenario', desc: 'Salaried / HRA / Sec 24b', href: '/practice', done: (stats?.totalAttempts || 0) > 0, color: 'border-indigo-500/40 bg-indigo-500/10' },
-            { step: '3', title: 'Tax Optimizer', desc: 'Old vs New Regime', href: '/practice', done: (stats?.totalAttempts || 0) > 0, color: 'border-purple-500/40 bg-purple-500/10' },
-            { step: '4', title: 'Get PDF Report', desc: 'Instant accuracy score', href: '/reports', done: (stats?.completedAttempts || 0) > 0, color: 'border-amber-500/40 bg-amber-500/10' },
-            { step: '5', title: 'Quizzes & XP', desc: 'Maintain daily streak', href: '/quiz', done: (stats?.quizTotal || 0) > 0, color: 'border-pink-500/40 bg-pink-500/10' },
+            { step: '01', title: 'Account Ready', desc: 'Logged in & active', href: '#', done: true },
+            { step: '02', title: 'Pick Scenario', desc: 'Salaried / HRA / Sec 24b', href: '/practice', done: (stats?.totalAttempts || 0) > 0 },
+            { step: '03', title: 'Tax Optimizer', desc: 'Old vs New Regime', href: '/practice', done: (stats?.totalAttempts || 0) > 0 },
+            { step: '04', title: 'Get PDF Report', desc: 'Instant accuracy score', href: '/reports', done: (stats?.completedAttempts || 0) > 0 },
+            { step: '05', title: 'Quizzes & XP', desc: 'Maintain daily streak', href: '/quiz', done: (stats?.quizTotal || 0) > 0 },
           ].map((item, idx) => (
             <Link
               key={idx}
               href={item.href}
-              className={`p-3.5 rounded-2xl border ${item.color} transition-all hover:scale-[1.03] block relative glass-hover`}
+              className="p-5 hover:bg-accent/60 transition-colors block group"
             >
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/50 text-muted-foreground">STEP {item.step}</span>
+              <div className="flex items-center justify-between mb-3">
+                <span className={`text-[11px] font-medium tabular-nums ${item.done ? 'text-primary' : 'text-muted-foreground'}`}>{item.step}</span>
                 {item.done ? (
-                  <CheckCircle className="w-4 h-4 text-emerald-400" />
+                  <CheckCircle className="w-4 h-4 text-primary" />
                 ) : (
-                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground" />
+                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                 )}
               </div>
-              <div className="font-bold text-xs text-foreground truncate">{item.title}</div>
-              <div className="text-[11px] text-muted-foreground mt-0.5 truncate">{item.desc}</div>
+              <div className="text-[13px] font-medium text-foreground">{item.title}</div>
+              <div className="text-[12px] text-muted-foreground mt-0.5">{item.desc}</div>
             </Link>
           ))}
         </div>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {[
-          { icon: <Target className="w-5 h-5" />, label: 'Cases Attempted', value: stats?.totalAttempts || 0, sub: `${stats?.completedAttempts || 0} completed`, color: 'from-indigo-600 to-blue-600' },
-          { icon: <BarChart3 className="w-5 h-5" />, label: 'Average Score', value: `${stats?.avgScore || 0}%`, sub: 'across all attempts', color: 'from-purple-600 to-pink-600' },
-          { icon: <Zap className="w-5 h-5" />, label: 'Total XP', value: user?.xp?.toLocaleString() || 0, sub: `Level ${user?.level}`, color: 'from-amber-600 to-orange-600' },
-          { icon: <Award className="w-5 h-5" />, label: 'Badges Earned', value: stats?.badges?.length || 0, sub: 'achievements unlocked', color: 'from-green-600 to-emerald-600' },
-        ].map((stat, i) => (
-          <div key={i} className="glass-card rounded-3xl p-6 border border-white/15 glass-hover">
-            <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${stat.color} flex items-center justify-center text-white mb-4 shadow-lg`}>
-              {stat.icon}
+      {/* Continue Learning & Weekly Goal */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Continue Learning */}
+        <div className="lg:col-span-2 glass-card rounded-2xl p-6">
+          <h3 className="text-[15px] font-semibold text-foreground mb-4">Continue Learning</h3>
+          {inProgress.length > 0 ? (
+            <div className="space-y-2">
+              {inProgress.map((a) => (
+                <Link key={a.id} href={`/practice/${a.practiceCase?.id || ''}`}
+                  className="flex items-center justify-between p-3.5 rounded-xl border border-border hover:bg-accent/60 transition-colors group">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-primary/12 flex items-center justify-center">
+                      <BookOpen className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-medium truncate text-foreground">{a.practiceCase?.title || 'Practice Case'}</p>
+                      <p className="text-[12px] text-muted-foreground">Started {formatDate(a.createdAt)}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground font-medium">
+                      In progress
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                </Link>
+              ))}
             </div>
-            <div className="text-3xl font-extrabold mb-1 tracking-tight">{stat.value}</div>
-            <div className="text-xs font-semibold text-muted-foreground">{stat.label}</div>
-            <div className="text-xs text-indigo-400 mt-1 font-medium">{stat.sub}</div>
+          ) : (
+            <div className="flex flex-col items-center justify-center h-32 text-center rounded-xl border border-dashed border-border">
+              <CheckCircle className="w-6 h-6 text-muted-foreground mb-2" />
+              <p className="text-[12px] text-muted-foreground">All caught up. Start a new case to continue learning.</p>
+            </div>
+          )}
+        </div>
+
+        {/* Weekly Goal Tracker */}
+        <div className="glass-card rounded-2xl p-6 flex flex-col">
+          <h3 className="text-[15px] font-semibold text-foreground mb-4">Weekly Goal</h3>
+          <div className="flex-1 flex flex-col items-center justify-center">
+            <div className="relative w-32 h-32 mb-4">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadialBarChart cx="50%" cy="50%" innerRadius="78%" outerRadius="96%" data={[{ name: 'Goal', value: Math.min(100, ((stats?.completedAttempts || 0) % 5) * 20), fill: 'hsl(211, 100%, 50%)' }]} startAngle={90} endAngle={-270}>
+                  <RadialBar dataKey="value" cornerRadius={10} background={{ fill: 'hsl(0, 0%, 100%, 0.06)' }} />
+                </RadialBarChart>
+              </ResponsiveContainer>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-2xl font-semibold tabular-nums text-foreground">{(stats?.completedAttempts || 0) % 5}<span className="text-muted-foreground">/5</span></span>
+                <span className="text-[11px] text-muted-foreground">this week</span>
+              </div>
+            </div>
+            <p className="text-[12px] text-center text-muted-foreground">
+              {(stats?.completedAttempts || 0) % 5 >= 5 ? 'Goal achieved' : `${5 - ((stats?.completedAttempts || 0) % 5)} more to reach your weekly goal`}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats — single surface, hairline dividers, big light numerals */}
+      <div className="glass-card rounded-2xl grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 divide-x divide-border overflow-hidden">
+        {[
+          { icon: <Target className="w-4 h-4" />, label: 'Cases Attempted', value: stats?.totalAttempts || 0, sub: `${stats?.completedAttempts || 0} completed` },
+          { icon: <BarChart3 className="w-4 h-4" />, label: 'Average Score', value: `${stats?.avgScore || 0}%`, sub: 'across all attempts' },
+          { icon: <Briefcase className="w-4 h-4" />, label: 'Case Studies', value: stats?.completedCaseStudies || 0, sub: `${stats?.caseStudyAvgScore || 0}% avg score` },
+          { icon: <Zap className="w-4 h-4" />, label: 'Total XP', value: user?.xp?.toLocaleString() || 0, sub: `Level ${user?.level}` },
+          { icon: <Award className="w-4 h-4" />, label: 'Badges', value: stats?.badges?.length || 0, sub: 'achievements' },
+        ].map((stat, i) => (
+          <div key={i} className="p-6">
+            <div className="flex items-center gap-2 text-muted-foreground mb-4">
+              {stat.icon}
+              <span className="text-[12px] font-medium">{stat.label}</span>
+            </div>
+            <div className="text-3xl font-semibold tracking-tight tabular-nums text-foreground mb-1">
+              {typeof stat.value === 'number' ? (
+                <CountUp end={stat.value} />
+              ) : (
+                <CountUp end={parseInt(String(stat.value)) || 0} suffix={String(stat.value).replace(/\d/g, '')} />
+              )}
+            </div>
+            <div className="text-[12px] text-muted-foreground">{stat.sub}</div>
           </div>
         ))}
       </div>
 
+      {/* Activity Heatmap */}
+      <ActivityHeatmap data={activityData} />
+
       {/* Charts Row */}
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Score Trend Chart */}
-        <div className="lg:col-span-2 glass-card rounded-3xl p-7 border border-white/15 shadow-xl">
-          <h3 className="font-bold text-base mb-6 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-indigo-400" /> Score Trend & Performance Analytics
-          </h3>
+        <div className="lg:col-span-2 glass-card rounded-2xl p-6">
+          <h3 className="text-[15px] font-semibold text-foreground mb-6">Score Trend</h3>
           {scoreData.length > 0 ? (
-            <ResponsiveContainer width="100%" height={220}>
+            <ResponsiveContainer width="100%" height={280}>
               <AreaChart data={scoreData}>
                 <defs>
                   <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                    <stop offset="5%" stopColor="hsl(211, 100%, 50%)" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="hsl(211, 100%, 50%)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                <XAxis dataKey="attempt" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                <YAxis domain={[0, 100]} tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '12px' }} />
-                <Area type="monotone" dataKey="score" stroke="#6366f1" fill="url(#scoreGrad)" strokeWidth={3} dot={{ fill: '#818cf8', r: 5 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(0, 0%, 100%, 0.06)" vertical={false} />
+                <XAxis dataKey="attempt" tick={{ fill: 'hsl(0, 0%, 58%)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis domain={[0, 100]} tick={{ fill: 'hsl(0, 0%, 58%)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ backgroundColor: 'hsl(0, 0%, 8%)', border: '1px solid hsl(0, 0%, 15%)', borderRadius: '12px', fontSize: '12px' }} />
+                <Area type="monotone" dataKey="score" stroke="hsl(211, 100%, 50%)" fill="url(#scoreGrad)" strokeWidth={2} dot={false} activeDot={{ r: 4, fill: 'hsl(211, 100%, 50%)' }} />
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[220px] flex items-center justify-center text-muted-foreground text-sm glass rounded-2xl border border-white/5">
-              Complete a practice case to see your score trend & analytics
+            <div className="h-[280px] flex items-center justify-center text-muted-foreground text-[13px] rounded-xl border border-dashed border-border">
+              Complete a practice case to see your score trend
             </div>
           )}
         </div>
 
         {/* Overall Accuracy Radial */}
-        <div className="glass-card rounded-3xl p-7 border border-white/15 flex flex-col items-center justify-center shadow-xl">
-          <h3 className="font-bold text-base mb-6">Overall Accuracy</h3>
-          <div className="relative w-40 h-40">
+        <div className="glass-card rounded-2xl p-6 flex flex-col items-center justify-center">
+          <h3 className="text-[15px] font-semibold text-foreground mb-6">Overall Accuracy</h3>
+          <div className="relative w-44 h-44">
             <ResponsiveContainer width="100%" height="100%">
-              <RadialBarChart cx="50%" cy="50%" innerRadius="70%" outerRadius="95%" data={radialData} startAngle={90} endAngle={-270}>
-                <RadialBar dataKey="value" cornerRadius={10} background={{ fill: 'rgba(255,255,255,0.05)' }} />
+              <RadialBarChart cx="50%" cy="50%" innerRadius="80%" outerRadius="96%" data={radialData} startAngle={90} endAngle={-270}>
+                <RadialBar dataKey="value" cornerRadius={10} background={{ fill: 'hsl(0, 0%, 100%, 0.06)' }} />
               </RadialBarChart>
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-4xl font-black gradient-text">{stats?.avgScore || 0}%</span>
-              <span className="text-xs text-muted-foreground font-semibold mt-1">Accuracy</span>
+              <span className="text-3xl font-semibold tabular-nums text-foreground">{stats?.avgScore || 0}%</span>
+              <span className="text-[11px] text-muted-foreground mt-1">accuracy</span>
             </div>
           </div>
-          <div className="mt-6 text-sm font-semibold text-muted-foreground text-center">
-            {(stats?.avgScore || 0) >= 80 ? '🏆 Excellent Tax Filing Mastery!' : (stats?.avgScore || 0) >= 60 ? '📈 Solid Progress, Keep Improving!' : '💪 Practice Makes Perfect!'}
+          <div className="mt-6 text-[12px] text-muted-foreground text-center">
+            {(stats?.avgScore || 0) >= 80 ? 'Excellent tax filing mastery' : (stats?.avgScore || 0) >= 60 ? 'Solid progress, keep improving' : 'Practice makes perfect'}
           </div>
         </div>
       </div>
 
+      {/* AI Insights Dashboard */}
+      <AIInsightsDashboard />
+
       {/* Bottom Row: Cases + Leaderboard + Badges */}
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Practice Cases Preview */}
-        <div className="glass-card rounded-3xl p-6 border border-white/15 shadow-xl">
+        <div className="glass-card rounded-2xl p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-base">Practice Cases</h3>
-            <Link href="/practice" className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
-              View all <ArrowRight className="w-3.5 h-3.5" />
+            <h3 className="text-[15px] font-semibold text-foreground">Practice Cases</h3>
+            <Link href="/practice" className="text-[12px] font-medium text-primary hover:underline underline-offset-2">
+              View all
             </Link>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {cases.map((c) => (
               <Link key={c.id} href={`/practice/${c.id}`}
-                className="block p-3.5 rounded-2xl glass hover:bg-white/10 border border-white/10 hover:border-indigo-500/40 transition-all glass-hover">
+                className="block p-3.5 rounded-xl border border-border hover:bg-accent/60 transition-colors group">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold truncate text-foreground">{c.title}</p>
+                    <p className="text-[13px] font-medium truncate text-foreground">{c.title}</p>
                     <div className="flex items-center gap-2 mt-1.5">
-                      <span className={`text-xs px-2.5 py-0.5 rounded-full border font-semibold ${getDifficultyColor(c.difficulty)}`}>{c.difficulty}</span>
-                      <span className="text-xs font-bold text-amber-400 flex items-center gap-1"><Zap className="w-3.5 h-3.5 fill-amber-400" />{c.points} XP</span>
+                      <span className={`text-[11px] px-2 py-0.5 rounded-full border font-medium ${getDifficultyColor(c.difficulty)}`}>{c.difficulty}</span>
+                      <span className="text-[11px] text-muted-foreground">{c.points} XP</span>
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-1" />
+                  <ArrowRight className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-1 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
               </Link>
             ))}
           </div>
         </div>
 
-        {/* Leaderboard Preview */}
-        <div className="glass-card rounded-3xl p-6 border border-white/15 shadow-xl">
+        {/* Leaderboard Preview — Apple Music charts style */}
+        <div className="glass-card rounded-2xl p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-base flex items-center gap-2"><Trophy className="w-4.5 h-4.5 text-amber-400" />Leaderboard</h3>
-            <Link href="/leaderboard" className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
-              Full <ArrowRight className="w-3.5 h-3.5" />
+            <h3 className="text-[15px] font-semibold text-foreground">Leaderboard</h3>
+            <Link href="/leaderboard" className="text-[12px] font-medium text-primary hover:underline underline-offset-2">
+              See all
             </Link>
           </div>
-          <div className="space-y-2.5">
+          <div className="divide-y divide-border">
             {leaderboard.map((entry) => (
-              <div key={entry.id} className={`flex items-center gap-3 p-3 rounded-2xl ${entry.id === user?.id ? 'glass-glow-indigo bg-indigo-600/20 border border-indigo-500/40' : 'glass border-white/5'}`}>
-                <span className={`text-sm font-black w-6 text-center ${entry.rank === 1 ? 'text-amber-400' : entry.rank === 2 ? 'text-slate-300' : entry.rank === 3 ? 'text-amber-600' : 'text-muted-foreground'}`}>
-                  {entry.rank === 1 ? '🥇' : entry.rank === 2 ? '🥈' : entry.rank === 3 ? '🥉' : `#${entry.rank}`}
+              <div key={entry.id} className={`flex items-center gap-3 py-3 first:pt-0 last:pb-0 ${entry.id === user?.id ? 'opacity-100' : ''}`}>
+                <span className="text-[15px] font-semibold tabular-nums w-6 text-center text-muted-foreground">
+                  {entry.rank}
                 </span>
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-xs text-white font-extrabold shadow-md">
+                <div className="w-8 h-8 rounded-full bg-secondary border border-border flex items-center justify-center text-[12px] text-foreground font-medium">
                   {entry.name.charAt(0)}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold truncate text-foreground">{entry.id === user?.id ? 'You' : entry.name}</p>
-                  <p className="text-[11px] text-muted-foreground font-medium">Lv.{entry.level}</p>
+                  <p className="text-[13px] font-medium truncate text-foreground">
+                    {entry.id === user?.id ? 'You' : entry.name}
+                    {entry.id === user?.id && <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full bg-primary/15 text-primary font-medium">you</span>}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">Level {entry.level}</p>
                 </div>
-                <span className="text-xs font-extrabold text-indigo-300 font-mono">{entry.xp.toLocaleString()} XP</span>
+                <span className="text-[12px] font-medium tabular-nums text-muted-foreground">{entry.xp.toLocaleString()} XP</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Badges Earned */}
-        <div className="glass-card rounded-3xl p-6 border border-white/15 shadow-xl">
+        <div className="glass-card rounded-2xl p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-base">Badges Earned</h3>
-            <Link href="/profile" className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
-              Profile <ArrowRight className="w-3.5 h-3.5" />
+            <h3 className="text-[15px] font-semibold text-foreground">Badges</h3>
+            <Link href="/profile" className="text-[12px] font-medium text-primary hover:underline underline-offset-2">
+              Profile
             </Link>
           </div>
           {stats?.badges && stats.badges.length > 0 ? (
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2">
               {stats.badges.slice(0, 6).map((ub, i) => (
-                <div key={i} className="flex flex-col items-center glass rounded-2xl p-3 border border-white/15 text-center glass-hover">
-                  <span className="text-3xl mb-1.5">{ub.badge.icon}</span>
-                  <span className="text-xs font-semibold text-muted-foreground leading-tight">{ub.badge.name}</span>
+                <div key={i} className="flex flex-col items-center rounded-xl border border-border p-3 text-center hover:bg-accent/60 transition-colors">
+                  <span className="text-2xl mb-1.5">{ub.badge.icon}</span>
+                  <span className="text-[11px] text-muted-foreground leading-tight">{ub.badge.name}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-36 text-center glass rounded-2xl border border-white/5 p-4">
-              <Award className="w-8 h-8 text-muted-foreground mb-2" />
-              <p className="text-xs text-muted-foreground font-medium">Complete practice cases to unlock badges!</p>
+            <div className="flex flex-col items-center justify-center h-36 text-center rounded-xl border border-dashed border-border p-4">
+              <Award className="w-6 h-6 text-muted-foreground mb-2" />
+              <p className="text-[12px] text-muted-foreground">Complete practice cases to unlock badges</p>
             </div>
           )}
         </div>

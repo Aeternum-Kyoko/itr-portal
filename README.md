@@ -148,8 +148,12 @@ npm run dev
 ```
 
 > **Default Admin Account:**
-> - **Email:** `admin@itrportal.com`
-> - **Password:** `admin123`
+> - **Email:** `admin@caos.edu`
+> - **Password:** `Admin@1234`
+>
+> **Default Student Account:**
+> - **Email:** `student@caos.edu`
+> - **Password:** `Student@1234`
 
 ---
 
@@ -183,3 +187,36 @@ To run test coverage reports:
 ```bash
 npm run test:coverage
 ```
+
+---
+
+## 🚀 Deployment
+
+### Backend → Railway
+1. Create a new project on [Railway](https://railway.app)
+2. Deploy from GitHub repo, select the `backend/` directory as root
+3. Add a PostgreSQL database service in Railway
+4. Set environment variables:
+   - `DATABASE_URL` — Railway's PostgreSQL connection string
+   - `JWT_SECRET` — at least 32 characters
+   - `JWT_REFRESH_SECRET` — at least 32 characters
+   - `FRONTEND_URL` — your Vercel frontend URL (e.g. `https://your-app.vercel.app`)
+   - `ML_SERVICE_URL` — your ML service Railway URL
+   - `NODE_ENV=production`
+5. Railway will automatically build using `Dockerfile` and run `prisma migrate deploy` on startup
+6. After first deploy, run seeds: `npm run prisma:seed && npm run prisma:seed:supplementary && npm run prisma:seed:demo`
+
+### Frontend → Vercel
+1. Import the GitHub repo on [Vercel](https://vercel.com)
+2. Set root directory to `frontend/`
+3. Set environment variable:
+   - `NEXT_PUBLIC_API_URL` — your Railway backend URL (e.g. `https://your-backend.up.railway.app/api`)
+4. Vercel will auto-detect Next.js and build
+
+### ML Service → Railway (optional)
+1. Deploy from GitHub repo, select the `ml-service/` directory as root
+2. Set environment variables:
+   - `ML_DATABASE_URL` — same PostgreSQL connection string
+   - `ML_CORS_ORIGINS` — comma-separated frontend + backend URLs
+   - `ML_LLM_PROVIDER=none` (or `openai`/`gemini` with API key)
+3. The service is non-critical — the app works without it (falls back to rule-based heuristics)

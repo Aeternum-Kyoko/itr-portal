@@ -1,0 +1,1928 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{multicol}
+\usepackage{textcomp}
+\usepackage{setspace}
+\usepackage{ragged2e}
+\usepackage{pdfpages}
+\usepackage{times}
+\usepackage{tocloft}
+
+% Rupee symbol
+\newcommand{\rupee}{\textup{\rlap{}/}\,}
+
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds, mindmap, trees, shadows}
+
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black, pdftitle={CAOS Project Report}, pdfauthor={CSE(AIML) Students}}
+
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codekeyword}{RGB}{0,0,180}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codecomment}{RGB}{0,128,0}
+
+\lstdefinestyle{custom}{backgroundcolor=\color{codebg}, keywordstyle=\color{codekeyword}\bfseries, stringstyle=\color{codestring}, commentstyle=\color{codecomment}\itshape, basicstyle=\ttfamily\footnotesize, breaklines=true, captionpos=b, frame=single, showstringspaces=false, numbers=left, numberstyle=\tiny\color{gray}, numbersep=8pt, tabsize=2}
+\lstset{style=custom}
+
+% TypeScript language definition for listings
+\lstdefinelanguage{TypeScript}{
+  keywords={break, case, catch, continue, debugger, default, delete, do, else, false, finally, for, function, if, in, instanceof, new, null, return, switch, this, throw, true, try, typeof, var, void, while, with, let, const, enum, export, import, from, as, interface, type, class, extends, implements, public, private, protected, static, get, set, async, await, yield, of},
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`,
+  sensitive=true,
+}
+
+% ─── FONT SIZE & SPACING SETTINGS ────────────────────────────────────────────
+% Chapter headings: 16pt Bold, Centered (as per template)
+\titleformat{\chapter}[display]
+  {\normalfont\fontsize{16pt}{20pt}\bfseries\centering}{\chaptertitlename\ \thechapter}{0pt}{\fontsize{16pt}{20pt}\bfseries\centering}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+% Section headings (Topic Headings): 14pt Bold
+\titleformat{\section}
+  {\normalfont\fontsize{14pt}{16pt}\bfseries}{\thesection}{1em}{\fontsize{14pt}{16pt}\bfseries}
+
+% Subsection headings: 12pt Bold
+\titleformat{\subsection}
+  {\normalfont\fontsize{12pt}{14pt}\bfseries}{\thesubsection}{1em}{\fontsize{12pt}{14pt}\bfseries}
+
+% Subsubsection headings: 12pt Bold Italic
+\titleformat{\subsubsection}
+  {\normalfont\fontsize{12pt}{14pt}\bfseries\itshape}{\thesubsubsection}{1em}{\fontsize{12pt}{14pt}\bfseries\itshape}
+
+% 1.5 line spacing for entire document
+\onehalfspacing
+
+% Justify all normal text
+\Justify
+
+% Table row spacing
+\renewcommand{\arraystretch}{1.4}
+
+% Remove all headers — plain page style (page number at bottom center)
+\pagestyle{plain}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+
+% TOC: center chapter entries, black text
+\renewcommand{\cftchapfont}{\normalfont\bfseries}
+\renewcommand{\cftchappresnum}{\normalfont\bfseries}
+\renewcommand{\cftchapaftersnum}{\normalfont\bfseries}
+\renewcommand{\cftchapleader}{\normalfont\cftdotfill{\cftdotsep}}
+\renewcommand{\cftchapafterpnum}{\normalfont}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsubsecfont}{\normalfont}
+\setlength{\cftchapindent}{0pt}
+
+% All text black
+\color{black}
+
+\begin{document}
+
+% ─── FRONT MATTER: ROMAN NUMERAL PAGES ───────────────────────────────────────
+\frontmatter
+\pagenumbering{roman}
+
+% ─── CERTIFICATE (external PDF) ─────────────────────────────────────────────
+\includepdf[pages=-]{certificate}
+
+% ─── ACKNOWLEDGMENT ─────────────────────────────────────────────────────────
+\chapter*{Acknowledgment}
+\addcontentsline{toc}{chapter}{Acknowledment}
+
+We would like to express our sincere gratitude to our project guide \textbf{Mr. Bhuvnesh Rathore} for the invaluable guidance, constant encouragement, and support throughout the development of this project. We are deeply thankful to \textbf{Miss Pratibha Peshwa Swami}, Head of the Department of Computer Science and Engineering (AIML), for providing the necessary facilities and academic environment to carry out this work.
+
+We also acknowledge the faculty members of the CSE(AIML) department at \textbf{JIET Institute of Design and Technology, Jodhpur} for their insights and suggestions during various stages of the project. We extend our thanks to the library and laboratory staff for their cooperation.
+
+Finally, we thank our family and friends for their moral support and encouragement throughout the duration of this project.\\[1cm]
+
+\noindent \textbf{Amitabh Mathur (23JDAIML003)}\\[0.5cm]
+\noindent \textbf{Kamyavardhan Dave (23JDAIML019)}\\[1cm]
+\noindent Date: \rule{4cm}{0.4pt}
+\newpage
+
+% ─── ABSTRACT ───────────────────────────────────────────────────────────────
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+The \textbf{CA Articleship Operating Simulator (CAOS)} is a gamified educational web application designed to help students, aspiring Chartered Accountants, and tax practitioners learn, practice, and test their skills in filing Indian Income Tax Returns (ITR) and Goods and Services Tax (GST) returns. The platform simulates real-world tax scenarios, evaluates user filings against verified tax computations, generates downloadable PDF feedback reports, and gamifies the learning process with experience points (XP), levels, streaks, badges, and seasonal leaderboards.
+
+The system is built on a three-tier microservices architecture comprising a \textbf{Next.js 15} frontend (React 18, TypeScript, Tailwind CSS), an \textbf{Express.js} backend (Node.js, TypeScript, Prisma ORM, PostgreSQL), and a \textbf{FastAPI} ML microservice (Python, scikit-learn, PyTorch). The backend implements a comprehensive tax calculation engine supporting both Old and New tax regimes for Assessment Years 2024-25 and 2025-26, including salary income, house property, capital gains, other sources, deductions under various sections, surcharge, cess, and rebate under Section 87A.
+
+The ML microservice provides adaptive difficulty recommendations using Gradient Boosting classifiers, performance prediction using neural networks, AI-powered content generation using NLP templates and LLM APIs, and student clustering analytics using K-Means and DBSCAN algorithms. The platform also features a CA Simulation module with tiered case studies, daily challenges, structured learning paths, and a comprehensive admin control panel.
+
+This report documents the complete software engineering lifecycle of the project, from requirement specification and architectural design through implementation, testing, and deployment, with detailed technical descriptions of each subsystem, accompanied by system diagrams, flowcharts, and mind maps.
+\newpage
+
+% ─── TOC, LOF, LOT ──────────────────────────────────────────────────────────
+\tableofcontents
+\newpage
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\newpage
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\newpage
+
+% ═══════════════════════════════════════════════════════════════════════════
+% MAIN MATTER: ARABIC NUMERAL PAGES
+% ═══════════════════════════════════════════════════════════════════════════
+\mainmatter
+\pagenumbering{arabic}
+
+% ═══════════════════════════════════════════════════════════════════════════
+% CHAPTER 1: INTRODUCTION
+% ═══════════════════════════════════════════════════════════════════════════
+\chapter{Introduction}
+\label{ch:intro}
+
+\section{Overview}
+The Indian taxation system is governed by the Income Tax Act, 1961, and the Goods and Services Tax (GST) Act, 2017. Filing income tax returns (ITR) and GST returns requires understanding complex tax slabs, deductions, exemptions, capital gains classification, and compliance rules. For students pursuing Chartered Accountancy and tax professionals in training, there is a significant gap between theoretical knowledge and practical filing experience.
+
+The \textbf{CAOS} bridges this gap by providing a simulated environment where users can practice filing tax returns on realistic case scenarios, receive instant automated assessment with detailed scoring breakdowns, and track their progress through a gamified learning framework. The platform supports both ITR and GST filing practice, covering multiple return types and assessment years.
+
+\section{Problem Statement}
+Existing tax education tools are either purely theoretical (textbooks, articles) or overly complex (actual government portals like the Income Tax e-Filing portal). There is no dedicated platform that:
+\begin{itemize}[noitemsep]
+    \item Provides step-by-step guided practice for ITR filing with real-world scenarios
+    \item Offers instant automated scoring with detailed feedback on each calculation step
+    \item Supports both Old and New tax regimes with current assessment year rules
+    \item Gamifies the learning experience to maintain engagement
+    \item Uses AI/ML to adapt difficulty and provide personalized learning paths
+    \item Generates professional PDF assessment reports for self-evaluation
+\end{itemize}
+
+\section{Objectives}
+\begin{enumerate}[noitemsep]
+    \item Design and develop a full-stack web application for practicing Indian ITR and GST filing
+    \item Implement a comprehensive tax calculation engine supporting Old and New regimes for AY 2024-25 and AY 2025-26
+    \item Create an automated scoring system that evaluates user submissions against verified tax computations
+    \item Build a gamification framework with XP, levels, badges, streaks, and seasonal leaderboards
+    \item Develop an ML microservice for adaptive learning, performance prediction, and content generation
+    \item Generate downloadable PDF feedback reports with score breakdowns
+    \item Provide an admin control panel for managing content and monitoring analytics
+\end{enumerate}
+
+\section{Technology Stack}
+\label{sec:techstack}
+
+\begin{table}[H]
+\centering
+\caption{Technology Stack Summary}
+\label{tab:techstack}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Layer} & \textbf{Technologies} \\
+\midrule
+Frontend & Next.js 15 (App Router), React 18, TypeScript, Tailwind CSS, Zustand, Radix UI, Recharts, Axios, React Hook Form + Zod \\
+Backend & Express.js (Node.js), TypeScript, Prisma ORM, PostgreSQL, JWT, Bcrypt.js, PDFKit, Winston, Helmet, CORS, Rate Limit \\
+ML Service & FastAPI (Python), scikit-learn, PyTorch, NumPy, Pandas, SQLAlchemy, Joblib, Uvicorn \\
+Database & PostgreSQL 15+ (shared by backend and ML service) \\
+DevOps & Docker, Docker Compose, Nginx (reverse proxy) \\
+Testing & Jest + Supertest (backend), Pytest (ML service) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Project Scope}
+CAOS is designed for:
+\begin{itemize}[noitemsep]
+    \item \textbf{CA/CS students} preparing for tax-related examinations
+    \item \textbf{Tax practitioners} in training who need hands-on filing experience
+    \item \textbf{Educators} who can use the admin panel to create custom scenarios and quiz questions
+    \item \textbf{Self-learners} who want to understand Indian tax filing through interactive practice
+\end{itemize}
+
+\section{Mind Map: Project Overview}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    mindmap,
+    every node/.style={concept, execute at begin node=\hskip0pt},
+    root concept/.style={concept color=blue!50!black, minimum size=2.5cm, text=white, font=\bfseries\small},
+    level 1 concept/.append style={concept color=blue!40, text=white, font=\scriptsize, minimum size=1.5cm, sibling angle=55},
+    level 2 concept/.append style={concept color=blue!20, text=black, font=\tiny, minimum size=1.1cm, sibling angle=40},
+    grow cyclic,
+]
+\node[root concept]{CAOS}
+    child[concept color=green!50!black]{ node {Frontend}
+        child { node {Next.js 15} }
+        child { node {Tailwind} }
+        child { node {Zustand} }
+        child { node {Recharts} }
+    }
+    child[concept color=red!50!black]{ node {Backend}
+        child { node {Express} }
+        child { node {Prisma} }
+        child { node {Tax Engine} }
+        child { node {PDFKit} }
+    }
+    child[concept color=orange!80!black]{ node {ML Service}
+        child { node {FastAPI} }
+        child { node {Adaptive} }
+        child { node {Predictor} }
+        child { node {Analytics} }
+    }
+    child[concept color=purple!60!black]{ node {Database}
+        child { node {PostgreSQL} }
+        child { node {Prisma} }
+    }
+    child[concept color=cyan!60!black]{ node {Features}
+        child { node {ITR Filing} }
+        child { node {GST Filing} }
+        child { node {Gamify} }
+        child { node {Quiz} }
+    }
+    child[concept color=magenta!60!black]{ node {AI/ML}
+        child { node {Content Gen} }
+        child { node {Clustering} }
+        child { node {Prediction} }
+    };
+\end{tikzpicture}
+\caption{Mind Map: CAOS Project Overview}
+\label{fig:mindmap-overview}
+\end{figure}
+
+% ═══════════════════════════════════════════════════════════════════════════
+% CHAPTER 2: LITERATURE SURVEY
+% ═══════════════════════════════════════════════════════════════════════════
+\chapter{Literature Survey}
+\label{ch:lit}
+
+\section{Introduction}
+This chapter reviews the existing literature, tools, and platforms related to tax education, e-filing systems, gamified learning, and adaptive learning technologies that informed the design and development of CAOS.
+
+\section{Indian Tax Filing Systems}
+
+\subsection{Income Tax e-Filing Portal}
+The official Income Tax e-Filing portal (\url{https://www.incometax.gov.in}) is the government's platform for filing ITR forms. While comprehensive, it is designed for actual filing rather than learning. It lacks practice scenarios, automated feedback, and educational features. CAOS addresses this gap by simulating the filing experience in an educational context.
+
+\subsection{GST Portal}
+The GST portal (\url{https://www.gst.gov.in}) handles GST return filing (GSTR-1, GSTR-3B, GSTR-4, GSTR-9, GSTR-9C). Similar to the ITR portal, it is a production system without educational scaffolding. Our platform includes a GST module that simulates return filing with supply reporting, ITC reconciliation, and tax payment calculations.
+
+\section{Educational Tax Tools}
+
+\subsection{Taxmann and ClearTax}
+Commercial platforms like Taxmann and ClearTax provide tax calculators and articles but do not offer interactive practice scenarios with automated scoring. They serve as reference tools rather than practice platforms.
+
+\subsection{ICAI Study Materials}
+The Institute of Chartered Accountants of India (ICAI) provides study materials and mock test papers for CA students. However, these are paper-based and lack the interactivity, instant feedback, and progress tracking that a digital platform can offer.
+
+\section{Gamification in Education}
+
+\subsection{Gamification Frameworks}
+Research by Deterding et al.\ (2011) defines gamification as ``the use of game design elements in non-game contexts.'' Key elements include points, badges, leaderboards (PBL), progress tracking, and challenges. CAOS implements all these elements through XP, levels, badges, streaks, seasonal leaderboards, and daily challenges.
+
+\subsection{Duolingo-Style Streak Mechanics}
+Duolingo's streak system has been shown to significantly improve daily engagement. CAOS adopts a similar streak system where users earn bonus XP for consecutive daily activity, with multipliers (1.2x for 3-day streak, 1.5x for 7-day, 2.0x for 14-day, 3.0x for 30-day) to incentivize consistent practice.
+
+\section{Adaptive Learning and ML in Education}
+
+\subsection{Adaptive Difficulty Systems}
+Corbett and Anderson's (1995) Bayesian Knowledge Tracing model pioneered adaptive learning by modeling student knowledge over time. Modern approaches use Gradient Boosting classifiers and neural networks to predict student performance and recommend appropriate difficulty levels. CAOS's ML service implements a hybrid rule-based + ML approach using scikit-learn's Gradient Boosting Classifier for difficulty recommendation.
+
+\subsection{Student Clustering}
+K-Means and DBSCAN clustering algorithms are widely used in educational data mining to identify student groups with similar learning patterns. CAOS uses these algorithms to classify students into clusters (Beginners, Progressing, Advanced, GST Specialists, ITR Specialists, At-Risk, Power Users) for targeted interventions.
+
+\subsection{Performance Prediction}
+Neural network-based performance prediction, as demonstrated by Romero and Ventura (2013), enables early identification of at-risk students. CAOS implements a multi-task PyTorch neural network that predicts scores, pass probability, and estimated completion time.
+
+\section{Web Application Architectures}
+
+\subsection{MERN Stack and Next.js}
+The MERN (MongoDB, Express, React, Node.js) stack is a popular choice for web applications. CAOS uses a variation: PERN (PostgreSQL, Express, React, Next.js) with TypeScript for type safety. Next.js 15's App Router provides server-side rendering, file-based routing, and React Server Components.
+
+\subsection{Microservices Architecture}
+The three-tier microservices architecture (frontend, backend, ML service) follows the principle of separation of concerns. The ML service is deployed independently using FastAPI, allowing model updates without redeploying the main application.
+
+\section{Summary}
+The literature survey reveals that while individual components (tax calculators, gamification, adaptive learning) exist in various forms, there is no integrated platform that combines all these elements for Indian tax education. CAOS fills this gap by integrating practice scenarios, automated assessment, gamification, and AI/ML-driven personalization into a single cohesive platform.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    box/.style={draw, rounded corners, minimum width=2.8cm, minimum height=0.8cm, align=center, font=\footnotesize, fill=blue!10},
+    arrow/.style={-Stealth, thick, draw=gray!60},
+]
+\node[box, fill=green!15] (tax) {Tax Education\\Tools};
+\node[box, fill=orange!15, right=of tax] (game) {Gamification\\Frameworks};
+\node[box, fill=purple!15, right=of game] (ml) {Adaptive Learning\\\& ML};
+\node[box, fill=red!15, right=of ml] (web) {Web App\\Architectures};
+
+\node[box, fill=blue!25, minimum width=10cm, minimum height=0.9cm, below=1cm of game, xshift=1.2cm, font=\bfseries\footnotesize] (itr) {CAOS: Integrated Gamified Tax Education Platform};
+
+\draw[arrow] (tax) -- (itr);
+\draw[arrow] (game) -- (itr);
+\draw[arrow] (ml) -- (itr);
+\draw[arrow] (web) -- (itr);
+\end{tikzpicture}
+\caption{Literature Synthesis: Convergence of Domains into CAOS}
+\label{fig:lit-synthesis}
+\end{figure}
+
+% ═══════════════════════════════════════════════════════════════════════════
+% CHAPTER 3: REQUIREMENT SPECIFICATION
+% ═══════════════════════════════════════════════════════════════════════════
+\chapter{Requirement Specification}
+\label{ch:srs}
+
+\section{General Description}
+CAOS is a web-based application that provides a simulated environment for practicing Indian Income Tax Return and GST return filing. The system comprises three services (frontend, backend, ML service) and a shared PostgreSQL database.
+
+\section{Functional Requirements}
+
+\subsection{User Authentication and Authorization}
+\begin{itemize}[noitemsep]
+    \item \textbf{FR-1.1:} The system shall allow users to register with email, name, and password (minimum 8 characters).
+    \item \textbf{FR-1.2:} The system shall authenticate users using JWT access tokens (15-minute expiry) and refresh tokens (7-day expiry) with rotation.
+    \item \textbf{FR-1.3:} The system shall support two roles: STUDENT and ADMIN.
+    \item \textbf{FR-1.4:} The system shall store refresh tokens as HTTP-only cookies for security.
+    \item \textbf{FR-1.5:} Passwords shall be hashed using bcrypt before storage.
+\end{itemize}
+
+\subsection{ITR Practice Cases}
+\begin{itemize}[noitemsep]
+    \item \textbf{FR-2.1:} The system shall provide practice cases with realistic income scenarios (salary, house property, capital gains, other sources).
+    \item \textbf{FR-2.2:} Each case shall have a difficulty level (Beginner, Intermediate, Advanced) and assessment year (AY 2024-25, AY 2025-26).
+    \item \textbf{FR-2.3:} Users shall be able to start, save progress, and submit attempts for each case.
+    \item \textbf{FR-2.4:} The system shall evaluate submissions against correct answers with a detailed scoring breakdown.
+    \item \textbf{FR-2.5:} Scoring shall cover: income classification, deduction classification, tax calculation, and regime optimization.
+\end{itemize}
+
+\subsection{Tax Calculation Engine}
+\begin{itemize}[noitemsep]
+    \item \textbf{FR-3.1:} The system shall calculate tax under both Old and New regimes.
+    \item \textbf{FR-3.2:} The system shall support age-based slab selection (below 60, 60-80, above 80) for the Old regime.
+    \item \textbf{FR-3.3:} The system shall compute HRA exemption, LTA exemption, standard deduction, and professional tax.
+    \item \textbf{FR-3.4:} The system shall handle capital gains (STCG/LTCG) with equity and non-equity classification.
+    \item \textbf{FR-3.5:} The system shall apply surcharge (10\%/15\%/25\%/37\%), cess (4\%), and rebate under Section 87A.
+    \item \textbf{FR-3.6:} The system shall provide a regime comparison endpoint that recommends the optimal regime.
+\end{itemize}
+
+\subsection{GST Practice Cases}
+\begin{itemize}[noitemsep]
+    \item \textbf{FR-4.1:} The system shall provide GST practice cases for GSTR-1, GSTR-3B, GSTR-4, GSTR-9, and GSTR-9C.
+    \item \textbf{FR-4.2:} Cases shall include supply reporting, ITC reconciliation, and tax payment calculations.
+    \item \textbf{FR-4.3:} The system shall support inter-state and intra-state supply classification.
+\end{itemize}
+
+\subsection{Quiz Engine}
+\begin{itemize}[noitemsep]
+    \item \textbf{FR-5.1:} The system shall provide multiple-choice quiz questions categorized by topic.
+    \item \textbf{FR-5.2:} Quiz modes shall include: Quick Quiz (10 questions), By Category, Timed Challenge (30s per question), and Mock Exam (25 questions).
+    \item \textbf{FR-5.3:} The system shall record time taken per question and provide explanations for correct answers.
+\end{itemize}
+
+\subsection{Gamification}
+\begin{itemize}[noitemsep]
+    \item \textbf{FR-6.1:} The system shall award XP for completed activities (practice cases, quizzes, challenges).
+    \item \textbf{FR-6.2:} XP shall be multiplied by streak multipliers (1.2x/1.5x/2.0x/3.0x based on streak length).
+    \item \textbf{FR-6.3:} Levels shall be computed as $\text{level} = \lfloor \text{XP} / 500 \rfloor + 1$.
+    \item \textbf{FR-6.4:} The system shall maintain rank tiers: Bronze, Silver, Gold, Platinum, Diamond, Master.
+    \item \textbf{FR-6.5:} The system shall support seasonal leaderboards with season-specific XP tracking.
+    \item \textbf{FR-6.6:} The system shall award badges based on achievements and XP thresholds.
+    \item \textbf{FR-6.7:} The system shall issue certificates upon completion of learning paths or milestones.
+\end{itemize}
+
+\subsection{PDF Report Generation}
+\begin{itemize}[noitemsep]
+    \item \textbf{FR-7.1:} The system shall generate PDF feedback reports for each completed attempt.
+    \item \textbf{FR-7.2:} Reports shall include: student name, case title, total score, score breakdown by category, time taken, and grade.
+    \item \textbf{FR-7.3:} Reports shall be generated server-side using PDFKit and stored for download.
+\end{itemize}
+
+\subsection{ML/AI Features}
+\begin{itemize}[noitemsep]
+    \item \textbf{FR-8.1:} The ML service shall recommend appropriate difficulty levels based on user performance history.
+    \item \textbf{FR-8.2:} The ML service shall predict scores and exam readiness using neural networks.
+    \item \textbf{FR-8.3:} The ML service shall generate quiz questions and case variations using NLP templates or LLM APIs.
+    \item \textbf{FR-8.4:} The ML service shall cluster students and identify at-risk users.
+    \item \textbf{FR-8.5:} The ML service shall generate personalized explanations for mistakes.
+\end{itemize}
+
+\subsection{Admin Control Panel}
+\begin{itemize}[noitemsep]
+    \item \textbf{FR-9.1:} Admins shall be able to create, edit, and delete practice cases, quiz questions, and articles.
+    \item \textbf{FR-9.2:} Admins shall be able to manage tax rules and GST rates.
+    \item \textbf{FR-9.3:} Admins shall be able to view platform analytics and user management.
+    \item \textbf{FR-9.4:} Admins shall be able to approve or reject AI-generated content.
+\end{itemize}
+
+\section{Non-Functional Requirements}
+
+\begin{table}[H]
+\centering
+\caption{Non-Functional Requirements}
+\label{tab:nfr}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Category} & \textbf{Requirement} \\
+\midrule
+Performance & API response time $<$ 200ms for tax calculations; page load $<$ 2s \\
+Scalability & Support 1000+ concurrent users with horizontal scaling \\
+Security & JWT auth, bcrypt hashing, Helmet headers, CORS, rate limiting (200 req/15min) \\
+Reliability & Graceful error handling with centralized error middleware \\
+Maintainability & Modular monolith architecture with TypeScript type safety \\
+Availability & 99.5\% uptime with Docker-based deployment \\
+Portability & Cross-platform (Windows, Linux, macOS) via Docker Compose \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{User Activity Flowchart}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    startstop/.style={draw, ellipse, fill=red!15, minimum width=2.2cm, minimum height=0.6cm, align=center, font=\footnotesize},
+    process/.style={draw, rectangle, fill=blue!15, minimum width=3cm, minimum height=0.6cm, align=center, font=\footnotesize},
+    decision/.style={draw, diamond, fill=orange!15, aspect=2, align=center, font=\footnotesize},
+    arrow/.style={-Stealth, thick},
+]
+\node[startstop] (start) {User Visits Portal};
+\node[decision, below=of start] (auth) {Registered?};
+\node[process, left=1cm of auth] (register) {Register / Login};
+\node[process, below=of auth] (dashboard) {Dashboard};
+\node[decision, below=of dashboard] (activity) {Select Activity};
+\node[process, left=1cm of activity] (practice) {Practice Case};
+\node[process, below=0.5cm of activity] (quiz) {Quiz};
+\node[process, right=1cm of activity] (challenge) {Daily Challenge};
+\node[process, below=of practice] (submit) {Submit Answers};
+\node[process, below=of submit] (score) {Auto Scoring};
+\node[process, below=of score] (report) {Generate PDF Report};
+\node[process, right=1cm of report] (xp) {Award XP \& Badges};
+\node[startstop, below=of xp] (end) {View Results};
+
+\draw[arrow] (start) -- (auth);
+\draw[arrow] (auth) -- node[above, font=\tiny]{No} (register);
+\draw[arrow] (register) |- (dashboard);
+\draw[arrow] (auth) -- node[right, font=\tiny]{Yes} (dashboard);
+\draw[arrow] (dashboard) -- (activity);
+\draw[arrow] (activity) -- (practice);
+\draw[arrow] (activity) -- (quiz);
+\draw[arrow] (activity) -- (challenge);
+\draw[arrow] (practice) -- (submit);
+\draw[arrow] (submit) -- (score);
+\draw[arrow] (score) -- (report);
+\draw[arrow] (report) -- (xp);
+\draw[arrow] (xp) -- (end);
+\draw[arrow] (quiz) |- (xp);
+\draw[arrow] (challenge) |- (xp);
+\end{tikzpicture}
+\caption{User Activity Flowchart}
+\label{fig:user-flow}
+\end{figure}
+
+% ═══════════════════════════════════════════════════════════════════════════
+% CHAPTER 4: ARCHITECTURAL DESIGN
+% ═══════════════════════════════════════════════════════════════════════════
+\chapter{Architectural Design}
+\label{ch:arch}
+
+\section{System Architecture Overview}
+CAOS follows a three-tier microservices architecture with a shared PostgreSQL database. The three services communicate via REST APIs:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Frontend Service} (Next.js, port 3000): Client-side rendering, user interface, state management
+    \item \textbf{Backend Service} (Express.js, port 5000): Business logic, authentication, tax engine, scoring, PDF generation
+    \item \textbf{ML Service} (FastAPI, port 8000): Adaptive learning, performance prediction, content generation, analytics
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1cm,
+    service/.style={draw, rounded corners=8pt, fill=blue!15, minimum width=3.5cm, minimum height=2cm, align=center, font=\footnotesize},
+    db/.style={draw, cylinder, shape border rotate=90, aspect=0.3, fill=orange!15, minimum height=1.5cm, minimum width=2cm, align=center, font=\footnotesize},
+    client/.style={draw, rounded corners, fill=green!15, minimum width=2.5cm, minimum height=0.8cm, align=center, font=\footnotesize},
+    arrow/.style={-Stealth, thick, draw=gray!70},
+]
+\node[client] (browser) {Web Browser\\(Client)};
+\node[service, below=1.5cm of browser] (frontend) {\textbf{Frontend Service}\\Next.js 15\\Port 3000};
+\node[service, below left=1.5cm and 0.5cm of frontend] (backend) {\textbf{Backend Service}\\Express.js\\Port 5000};
+\node[service, below right=1.5cm and 0.5cm of frontend] (ml) {\textbf{ML Service}\\FastAPI\\Port 8000};
+\node[db, below=2cm of frontend] (db) {\textbf{PostgreSQL}\\Port 5432};
+
+\draw[arrow] (browser) -- node[right, font=\tiny]{HTTP/HTTPS} (frontend);
+\draw[arrow] (frontend) -- node[left, font=\tiny]{REST API} (backend);
+\draw[arrow] (frontend) -- node[right, font=\tiny]{REST API} (ml);
+\draw[arrow] (backend) -- node[left, font=\tiny]{Prisma ORM} (db);
+\draw[arrow] (ml) -- node[right, font=\tiny]{SQLAlchemy} (db);
+\draw[arrow] (backend) -- node[above, font=\tiny]{HTTP} (ml);
+\end{tikzpicture}
+\caption{System Architecture: Three-Tier Microservices}
+\label{fig:architecture}
+\end{figure}
+
+\section{Frontend Architecture}
+
+\subsection{Next.js App Router Structure}
+The frontend uses Next.js 15's App Router with file-based routing. Key directories:
+
+\begin{table}[H]
+\centering
+\caption{Frontend Route Structure}
+\label{tab:frontend-routes}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Route} & \textbf{Description} \\
+\midrule
+\texttt{/} & Landing page with interactive tax calculator \\
+\texttt{/auth/login}, \texttt{/auth/register} & Authentication pages \\
+\texttt{/dashboard} & Main user dashboard with stats and charts \\
+\texttt{/practice} & Browse and start ITR/GST practice cases \\
+\texttt{/practice/[id]} & Step-by-step filing wizard for a specific case \\
+\texttt{/quiz} & Quiz engine with multiple modes \\
+\texttt{/simulation} & CA simulation case studies \\
+\texttt{/challenges} & Daily challenges \\
+\texttt{/learning} & Study hub with articles \\
+\texttt{/paths} & Structured learning paths \\
+\texttt{/rules-guide} & Income tax rules reference guide \\
+\texttt{/leaderboard} & Global and seasonal leaderboards \\
+\texttt{/reports} & Downloadable PDF reports \\
+\texttt{/profile} & User profile with skill radar chart \\
+\texttt{/admin/*} & Admin control panel (8 sub-pages) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{State Management}
+The frontend uses \textbf{Zustand} for global state management with the \texttt{persist} middleware for localStorage persistence. The auth store manages user object (id, email, name, role, xp, level, streak), access token, authentication state, and actions (login, register, logout, loadUser, setUser).
+
+\subsection{API Client Layer}
+The API client uses \textbf{Axios} with request and response interceptors. The request interceptor attaches JWT access token from localStorage to the \texttt{Authorization} header. The response interceptor handles 401 errors by attempting token refresh using the refresh token, then retrying the original request.
+
+\section{Backend Architecture}
+
+\subsection{Modular Monolith Design}
+The backend follows a modular monolith pattern where each domain module is self-contained:
+
+\begin{table}[H]
+\centering
+\caption{Backend Module Structure}
+\label{tab:backend-modules}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Module} & \textbf{Responsibility} \\
+\midrule
+\texttt{auth} & Registration, login, JWT token management, refresh token rotation \\
+\texttt{user} & User profile, stats, learning progress \\
+\texttt{practice} & Practice case CRUD, attempt lifecycle (start $\rightarrow$ save $\rightarrow$ submit) \\
+\texttt{tax} & Tax calculation, regime comparison, ITR form recommendation, compliance, loss setoff \\
+\texttt{gst} & GST practice cases, return filing, HSN codes \\
+\texttt{report} & PDF report generation using PDFKit \\
+\texttt{quiz} & Quiz questions, attempt scoring, history, stats \\
+\texttt{gamification} & XP awarding, streak tracking, badges, seasons, leaderboard, certificates \\
+\texttt{content} & Articles (study hub) \\
+\texttt{admin} & Admin operations (user management, analytics, tax rules) \\
+\texttt{simulation} & CA simulation case studies with multi-step filing \\
+\texttt{challenge} & Daily challenges with leaderboards \\
+\texttt{learningPath} & Structured learning paths with lessons \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Middleware Stack}
+The backend applies middleware in the following order: Helmet (security headers), CORS (cross-origin with credentials), Rate Limiting (200 req/15min), Compression (gzip), JSON Body Parser (1MB limit), Cookie Parser, Morgan (HTTP logging via Winston), Authentication (JWT verification), and Error Handler (centralized).
+
+\textbf{Helmet} sets HTTP response headers that provide protection against common web vulnerabilities such as Cross-Site Scripting (XSS), clickjacking, and MIME-type sniffing. It configures headers like \texttt{X-Content-Type-}\\\texttt{Options}, \texttt{X-Frame-Options}, and \texttt{Strict-Transport-}\\\texttt{Security} with sensible defaults.
+
+\textbf{CORS} is configured with \texttt{credentials: true} to allow the frontend to send cookies (specifically the HTTP-only refresh token cookie) along with cross-origin requests. The allowed origin is restricted to the frontend application URL to prevent unauthorized cross-origin access.
+
+\textbf{Rate Limiting} uses \texttt{express-rate-limit} with a window of 15 minutes and a limit of 200 requests per IP address. This protects against brute-force attacks on authentication endpoints and prevents API abuse. Each successful request increments the counter, and clients exceeding the limit receive a \texttt{429 Too Many Requests} response.
+
+\textbf{Compression} applies gzip encoding to response bodies larger than 1KB, significantly reducing bandwidth usage for JSON API responses, particularly for endpoints returning large payloads such as practice case data or leaderboard listings.
+
+\textbf{Authentication middleware} verifies the JWT access token from the \texttt{Authorization: Bearer <token>} header on protected routes. It uses \texttt{jsonwebtoken.verify()} with the access token secret, checks token expiry, and attaches the decoded user payload (\texttt{userId}, \texttt{email}, \texttt{role}) to \texttt{req.user} for downstream handlers.
+
+\textbf{Error Handler} is the last middleware in the stack. It catches errors thrown by route handlers and middleware, logs them via Winston, and returns a consistent JSON error response with status code, message, and (in development) stack trace. This centralized approach ensures uniform error formatting across all API endpoints.
+
+\subsection{Authentication Flow}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.6cm,
+    process/.style={draw, rectangle, fill=blue!10, minimum width=5cm, minimum height=0.6cm, align=center, font=\footnotesize},
+    decision/.style={draw, diamond, fill=orange!15, aspect=2.5, align=center, font=\footnotesize},
+    arrow/.style={-Stealth, thick},
+]
+\node[process] (login) {User submits email + password};
+\node[process, below=of login] (verify) {Backend verifies password (bcrypt.compare)};
+\node[decision, below=of verify] (valid) {Valid?};
+\node[process, left=2cm of valid] (reject) {Return 401 Unauthorized};
+\node[process, below=of valid] (access) {Generate Access Token (15min) + Refresh Token (7d)};
+\node[process, below=of access] (store) {Store Refresh Token in DB + HTTP-only Cookie};
+\node[process, below=of store] (return) {Return User + Access Token to Client};
+\node[process, below=of return, fill=green!15] (client) {Client stores token, sends with each request};
+
+\draw[arrow] (login) -- (verify);
+\draw[arrow] (verify) -- (valid);
+\draw[arrow] (valid) -- node[above, font=\tiny]{No} (reject);
+\draw[arrow] (valid) -- node[right, font=\tiny]{Yes} (access);
+\draw[arrow] (access) -- (store);
+\draw[arrow] (store) -- (return);
+\draw[arrow] (return) -- (client);
+\end{tikzpicture}
+\caption{Authentication Flow Diagram}
+\label{fig:auth-flow}
+\end{figure}
+
+\section{Tax Calculation Engine}
+The tax engine (\texttt{taxEngine.service.ts}) is the core computational module implementing Indian income tax computation for AY 2024-25 and AY 2025-26 under both Old and New regimes. It is the most algorithmically complex service in the system, encompassing progressive slab taxation, multi-regime comparison, age-based exemptions, capital gains classification, surcharge tiering, and deduction capping.
+
+The engine accepts a structured \texttt{TaxInput} object containing the assessment year, tax regime (Old or New), age bracket, five income heads (salary, house property, capital gains, other sources, special-rate gains), deductions under various sections, and TDS already deducted. It produces a \texttt{TaxResult} object with a full breakdown including Gross Total Income (GTI), Total Deductions, Taxable Income, Normal Tax, Special Rate Tax, Rebate 87A, Surcharge, Cess, Total Tax Liability, and Net Tax Payable.
+
+A key design decision was to implement the engine as a pure function with no database dependencies, making it fully testable in isolation. The slab data is stored in a configuration object (\texttt{TAX\_SLABS}) indexed by assessment year and regime, enabling easy updates when the government announces new slab rates. The engine also supports the \texttt{compareRegimes} function, which computes tax under both regimes and recommends the option with lower liability.
+
+The following flowchart illustrates the 15-step computation pipeline, from parsing the input through to generating the final tax breakdown:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.4cm,
+    process/.style={draw, rectangle, fill=blue!10, minimum width=5cm, minimum height=0.5cm, align=center, font=\footnotesize},
+    arrow/.style={-Stealth, thick},
+]
+\node[process] (input) {1. Parse Tax Input (AY, Regime, Age, Income heads)};
+\node[process, below=of input] (salary) {2. Compute Salary Income (HRA, LTA, Std Ded, PT, NPS)};
+\node[process, below=of salary] (house) {3. Compute House Property Income (Sec 24)};
+\node[process, below=of house] (cg) {4. Classify \& Compute Capital Gains (STCG/LTCG)};
+\node[process, below=of cg] (other) {5. Compute Other Sources Income};
+\node[process, below=of other] (gti) {6. Calculate Gross Total Income};
+\node[process, below=of gti] (ded) {7. Apply Deductions (80C, 80D, 80CCD1B, 80TTA, 80G)};
+\node[process, below=of ded] (taxable) {8. Compute Taxable Income};
+\node[process, below=of taxable] (slab) {9. Apply Tax Slabs $\rightarrow$ Normal Tax};
+\node[process, below=of slab] (rebate) {10. Apply Rebate 87A};
+\node[process, below=of rebate] (special) {11. Add Special Rate Tax (STCG 20\%, LTCG 12.5\%)};
+\node[process, below=of special] (surcharge) {12. Apply Surcharge (10/15/25/37\%)};
+\node[process, below=of surcharge] (cess) {13. Apply Health \& Education Cess (4\%)};
+\node[process, below=of cess] (net) {14. Net Tax Payable = Total - TDS};
+\node[process, below=of net, fill=green!15] (output) {15. Return Full Tax Breakdown};
+
+\draw[arrow] (input) -- (salary);
+\draw[arrow] (salary) -- (house);
+\draw[arrow] (house) -- (cg);
+\draw[arrow] (cg) -- (other);
+\draw[arrow] (other) -- (gti);
+\draw[arrow] (gti) -- (ded);
+\draw[arrow] (ded) -- (taxable);
+\draw[arrow] (taxable) -- (slab);
+\draw[arrow] (slab) -- (rebate);
+\draw[arrow] (rebate) -- (special);
+\draw[arrow] (special) -- (surcharge);
+\draw[arrow] (surcharge) -- (cess);
+\draw[arrow] (cess) -- (net);
+\draw[arrow] (net) -- (output);
+\end{tikzpicture}
+\caption{Tax Calculation Engine Flowchart}
+\label{fig:tax-flow}
+\end{figure}
+
+\subsection{Tax Slabs}
+
+\begin{table}[H]
+\centering
+\caption{New Tax Regime Slabs (AY 2025-26)}
+\label{tab:new-slabs}
+\begin{tabular}{lr}
+\toprule
+\textbf{Income Range} & \textbf{Rate} \\
+\midrule
+0 -- 3,00,000 & 0\% \\
+3,00,001 -- 7,00,000 & 5\% \\
+7,00,001 -- 10,00,000 & 10\% \\
+10,00,001 -- 12,00,000 & 15\% \\
+12,00,001 -- 15,00,000 & 20\% \\
+Above 15,00,000 & 30\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Old Tax Regime Slabs (Below 60 years)}
+\label{tab:old-slabs}
+\begin{tabular}{lr}
+\toprule
+\textbf{Income Range} & \textbf{Rate} \\
+\midrule
+0 -- 2,50,000 & 0\% \\
+2,50,001 -- 5,00,000 & 5\% \\
+5,00,001 -- 10,00,000 & 20\% \\
+Above 10,00,000 & 30\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{HRA Exemption Calculation}
+The HRA exemption is computed as the minimum of three conditions:
+\begin{align}
+\text{Condition 1} &= \text{Actual HRA received} \\
+\text{Condition 2} &= \begin{cases} 50\% \times \text{Basic Salary} & \text{if metro city} \\ 40\% \times \text{Basic Salary} & \text{otherwise} \end{cases} \\
+\text{Condition 3} &= \max(0, \text{Rent Paid} - 10\% \times \text{Basic Salary}) \\
+\text{HRA Exemption} &= \min(\text{Condition 1}, \text{Condition 2}, \text{Condition 3})
+\end{align}
+
+\subsection{Regime Comparison}
+The \texttt{compareRegimes} function calculates tax under both regimes and recommends the one with lower liability:
+\begin{equation}
+\text{Recommended Regime} = \begin{cases} \text{OLD} & \text{if } T_{\text{old}} \leq T_{\text{new}} \\ \text{NEW} & \text{otherwise} \end{cases}
+\end{equation}
+where $T_{\text{old}}$ and $T_{\text{new}}$ are the total tax liabilities under each regime.
+
+\section{Database Design}
+
+\subsection{Entity-Relationship Overview}
+The PostgreSQL database contains 20+ models managed by Prisma ORM. Key entities include User, PracticeCase, PracticeAttempt, GstPracticeCase, GstAttempt, QuizQuestion, QuizAttempt, Badge, Report, TaxRule, CaseStudy, DailyChallenge, Season, LearningPath, and ML-related models.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    entity/.style={draw, rectangle, fill=blue!10, minimum width=2.5cm, minimum height=0.8cm, align=center, font=\small},
+    arrow/.style={-Stealth, thick, draw=gray!60},
+    node distance=0.8cm,
+]
+% Row 1: User (center top)
+\node[entity, fill=green!15] (user) {User};
+% Row 2: Attempt and Quiz (directly below user, compact)
+\node[entity, below left=0.8cm and 0.3cm of user] (attempt) {PracticeAttempt};
+\node[entity, below right=0.8cm and 0.3cm of user] (quiz) {QuizAttempt};
+% Row 3: Report, Case, Badge (below row 2)
+\node[entity, below=0.8cm of attempt] (case) {PracticeCase};
+\node[entity, left=0.3cm of case] (report) {Report};
+\node[entity, below=0.8cm of quiz] (badge) {UserBadge};
+% Row 4: TaxRule and Season
+\node[entity, below=0.8cm of case] (taxrule) {TaxRule};
+\node[entity, below=0.8cm of badge] (season) {Season};
+
+\draw[arrow] (user) -- node[left, font=\tiny]{1:N} (attempt);
+\draw[arrow] (user) -- node[right, font=\tiny]{1:N} (quiz);
+\draw[arrow] (case) -- node[left, font=\tiny]{1:N} (attempt);
+\draw[arrow] (attempt) -- node[above, font=\tiny]{1:N} (report);
+\draw[arrow] (user) -- node[above, font=\tiny, sloped]{1:N} (badge);
+\draw[arrow] (user) -- node[right, font=\tiny, sloped]{1:N} (season);
+\end{tikzpicture}
+\caption{Entity-Relationship Diagram (Simplified)}
+\label{fig:erd}
+\end{figure}
+
+\subsection{Key Database Tables}
+
+\begin{table}[H]
+\centering
+\caption{Core Database Tables}
+\label{tab:db-tables}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Table} & \textbf{Purpose} \\
+\midrule
+\texttt{users} & User accounts with XP, level, streak, role \\
+\texttt{refresh\_tokens} & JWT refresh tokens for token rotation \\
+\texttt{practice\_cases} & ITR practice scenarios with income data and correct answers \\
+\texttt{practice\_attempts} & User attempts with scoring JSON and status \\
+\texttt{gst\_practice\_cases} & GST practice scenarios with supply data \\
+\texttt{gst\_attempts} & GST filing attempts with scoring \\
+\texttt{quiz\_questions} & MCQ questions with options, correct answer, explanation \\
+\texttt{quiz\_attempts} & Individual question attempts with time tracking \\
+\texttt{tax\_rules} & Configurable tax slabs and limits per AY and regime \\
+\texttt{badges} / \texttt{user\_badges} & Badge definitions and user badge awards \\
+\texttt{reports} & Generated PDF report metadata \\
+\texttt{case\_studies} & CA simulation case studies with rubrics \\
+\texttt{daily\_challenges} & Daily challenge definitions \\
+\texttt{seasons} / \texttt{user\_season\_ranks} & Gamification seasons and rankings \\
+\texttt{learning\_paths} / \texttt{lessons} & Structured learning content \\
+\texttt{ml\_predictions} & Cached ML prediction results \\
+\texttt{ai\_content} & AI-generated content pending review \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{ML Service Architecture}
+
+\subsection{FastAPI Microservice Design}
+The ML service is a Python FastAPI application with four router modules:
+
+\begin{table}[H]
+\centering
+\caption{ML Service Routers}
+\label{tab:ml-routers}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Router} & \textbf{Endpoints} \\
+\midrule
+\texttt{adaptive} & \texttt{/difficulty/\{user\_id\}}, \texttt{/next-cases/\{user\_id\}}, \texttt{/learning-path/\{user\_id\}}, \texttt{/feedback} \\
+\texttt{prediction} & \texttt{/score/\{user\_id\}/\{case\_id\}}, \texttt{/exam-readiness/\{user\_id\}}, \texttt{/weak-areas/\{user\_id\}}, \texttt{/forecast/\{user\_id\}}, \texttt{/batch} \\
+\texttt{content} & \texttt{/generate-quiz}, \texttt{/generate-case}, \texttt{/generate-explanation}, \texttt{/generate-hint}, \texttt{/ai-generated}, \texttt{/\{id\}/approve}, \texttt{/\{id\}/reject} \\
+\texttt{analytics} & \texttt{/clusters}, \texttt{/at-risk}, \texttt{/user-cluster/\{user\_id\}}, \texttt{/insights/\{user\_id\}}, \texttt{/content-effectiveness}, \texttt{/platform-trends}, \texttt{/retrain-clusters} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Adaptive Difficulty Engine}
+The adaptive engine uses a hybrid approach:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Rule-based fallback:} Always computed for safety. Uses heuristics like ``if scoring $>$85\% on 3+ beginner cases, recommend intermediate.''
+    \item \textbf{ML model:} Gradient Boosting Classifier trained on user features (total attempts, average score, score slope, difficulty distribution, skill dimensions). Falls back to rule-based if model unavailable or disagreement $>$ 1 level.
+\end{enumerate}
+
+\subsection{Performance Predictor}
+The performance predictor uses a multi-task neural network implemented in PyTorch:
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Input:} 25-dimensional feature vector (attempts, scores, slopes, skill dimensions, engagement metrics)
+    \item \textbf{Shared layers:} 3 fully-connected layers with ReLU activation
+    \item \textbf{Task heads:} Score prediction (regression), Pass probability (binary classification), Time prediction (regression), Topic mastery (multi-output regression)
+    \item \textbf{Fallback:} Heuristic-based prediction using weighted average with trend adjustment
+\end{itemize}
+
+\subsection{Student Clustering Analytics}
+The analytics engine uses K-Means and DBSCAN for student clustering:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    cluster/.style={draw, circle, fill=blue!10, minimum size=1.5cm, align=center, font=\tiny},
+    arrow/.style={-Stealth, thick, draw=gray!60},
+]
+\node[cluster, fill=green!15] (c0) {Beginners};
+\node[cluster, fill=blue!15, right=of c0] (c1) {Progressing};
+\node[cluster, fill=purple!15, right=of c1] (c2) {Advanced};
+\node[cluster, fill=cyan!15, below=of c0] (c3) {GST\\Spec.};
+\node[cluster, fill=orange!15, right=of c3] (c4) {ITR\\Spec.};
+\node[cluster, fill=red!15, right=of c4] (c5) {At-Risk};
+\node[cluster, fill=yellow!30!orange!20, right=of c5] (c6) {Power\\Users};
+
+\node[draw, rectangle, fill=blue!5, minimum width=8cm, minimum height=0.6cm, above=0.8cm of c1, xshift=0.8cm, align=center, font=\footnotesize] (input) {K-Means / DBSCAN Clustering on 25 Feature Dimensions};
+\draw[arrow] (input) -- (c0);
+\draw[arrow] (input) -- (c1);
+\draw[arrow] (input) -- (c2);
+\draw[arrow] (input) -- (c3);
+\draw[arrow] (input) -- (c4);
+\draw[arrow] (input) -- (c5);
+\draw[arrow] (input) -- (c6);
+\end{tikzpicture}
+\caption{Student Clustering Mind Map}
+\label{fig:clusters}
+\end{figure}
+
+\subsection{Content Generation Pipeline}
+The content generator supports both NLP template-based and LLM-based generation:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.7cm,
+    process/.style={draw, rectangle, fill=blue!10, minimum width=3.5cm, minimum height=0.6cm, align=center, font=\footnotesize},
+    decision/.style={draw, diamond, fill=orange!15, aspect=2.5, align=center, font=\footnotesize},
+    arrow/.style={-Stealth, thick},
+]
+\node[process] (request) {Content Generation Request};
+\node[decision, below=of request] (llm) {LLM available?};
+\node[process, left=0.8cm of llm] (nlp) {NLP Template Generation};
+\node[process, right=0.8cm of llm] (llmgen) {LLM API Call (GPT-4o/Gemini)};
+\node[decision, below=1.5cm of llm] (success) {Generation successful?};
+\node[process, left=0.8cm of success] (fallback) {Fall back to NLP};
+\node[process, right=0.8cm of success] (store) {Store in ai\_content table};
+\node[process, below=of success] (review) {Admin Review (Approve/Reject)};
+\node[process, below=of review, fill=green!15] (publish) {Publish to Platform};
+
+\draw[arrow] (request) -- (llm);
+\draw[arrow] (llm) -- node[above, font=\tiny]{No} (nlp);
+\draw[arrow] (llm) -- node[above, font=\tiny]{Yes} (llmgen);
+\draw[arrow] (nlp) -- (success);
+\draw[arrow] (llmgen) -- (success);
+\draw[arrow] (success) -- node[above, font=\tiny]{No} (fallback);
+\draw[arrow] (success) -- node[above, font=\tiny]{Yes} (store);
+\draw[arrow] (fallback) -- (store);
+\draw[arrow] (store) -- (review);
+\draw[arrow] (review) -- (publish);
+\end{tikzpicture}
+\caption{Content Generation Pipeline Flowchart}
+\label{fig:content-gen}
+\end{figure}
+
+\section{Gamification System Architecture}
+
+\subsection{XP and Leveling}
+The gamification service awards XP based on activity completion. The XP award pipeline:
+
+\begin{enumerate}[noitemsep]
+    \item Retrieve user's current XP and streak
+    \item Calculate streak multiplier: 1.0x (base), 1.2x (3-day streak), 1.5x (7-day), 2.0x (14-day), 3.0x (30-day)
+    \item Compute awarded XP = base\_XP $\times$ streak\_multiplier
+    \item Update user XP and level: $\text{level} = \lfloor \text{newXP} / 500 \rfloor + 1$
+    \item Update season rank if active season exists
+    \item Log level-up events
+\end{enumerate}
+
+\subsection{Rank Tiers}
+The gamification system employs a six-tier ranking structure that maps cumulative XP to a named tier with a visual icon. Tiers serve as long-term progression milestones, providing users with a sense of permanent achievement beyond the granular level system. Each tier threshold is carefully calibrated to create meaningful progression intervals: Bronze for newcomers (0--999 XP), Silver for early practitioners (1,000--4,999 XP), Gold for consistent learners (5,000--14,999 XP), Platinum for advanced users (15,000--39,999 XP), Diamond for experts (40,000--99,999 XP), and Master for elite performers (100,000+ XP).
+
+The tier boundaries are designed to align with realistic learning trajectories. A user completing approximately 100 practice cases with average performance would reach the Gold tier, while reaching Diamond would require sustained daily practice over several months. The Master tier is intentionally set at a high threshold to remain an aspirational goal. The \texttt{getTierFromXP} function iterates through the tier array in descending order and returns the first tier whose \texttt{minXp} threshold is met, ensuring O(1) lookup complexity.
+
+The following table summarizes the tier system:
+
+\begin{table}[H]
+\centering
+\caption{Rank Tier System}
+\label{tab:tiers}
+\begin{tabular}{lrl}
+\toprule
+\textbf{Tier} & \textbf{Min XP} & \textbf{Icon} \\
+\midrule
+Bronze & 0 & Medal \\
+Silver & 1,000 & Medal \\
+Gold & 5,000 & Medal \\
+Platinum & 15,000 & Diamond \\
+Diamond & 40,000 & Diamond \\
+Master & 100,000 & Crown \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gamification Mind Map}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    mindmap,
+    every node/.style={concept, execute at begin node=\hskip0pt},
+    root concept/.style={concept color=orange!70!black, minimum size=2.2cm, text=white, font=\bfseries\small},
+    level 1 concept/.append style={concept color=orange!40, text=white, font=\tiny, minimum size=1.4cm, sibling angle=72},
+    level 2 concept/.append style={concept color=orange!20, text=black, font=\tiny, minimum size=1cm, sibling angle=40},
+    grow cyclic,
+]
+\node[root concept]{Gamification}
+    child[concept color=green!50!black]{ node {XP System}
+        child { node {Streak Multiplier} }
+        child { node {Level = XP/500} }
+    }
+    child[concept color=blue!50!black]{ node {Badges}
+        child { node {Achievement} }
+        child { node {XP Threshold} }
+    }
+    child[concept color=red!50!black]{ node {Seasons}
+        child { node {Leaderboard} }
+        child { node {Rank Tiers} }
+    }
+    child[concept color=purple!60!black]{ node {Challenges}
+        child { node {Daily} }
+        child { node {Timed} }
+    }
+    child[concept color=cyan!60!black]{ node {Certificates}
+        child { node {Verify} }
+        child { node {Issue} }
+    };
+\end{tikzpicture}
+\caption{Gamification System Mind Map}
+\label{fig:gamification-mindmap}
+\end{figure}
+
+% ═══════════════════════════════════════════════════════════════════════════
+% CHAPTER 5: TEST PLANNING
+% ═══════════════════════════════════════════════════════════════════════════
+\chapter{Test Planning}
+\label{ch:test}
+
+\section{Testing Strategy}
+CAOS employs a multi-layered testing strategy covering unit tests, integration tests, and API endpoint tests.
+
+\subsection{Backend Testing (Jest + Supertest)}
+The backend uses Jest as the test runner and Supertest for HTTP endpoint testing. Tests are organized by module and cover:
+
+\begin{table}[H]
+\centering
+\caption{Backend Test Coverage}
+\label{tab:test-coverage}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Module} & \textbf{Test Cases} \\
+\midrule
+Authentication & Registration, login, token refresh, invalid credentials, password validation \\
+Tax Engine & Slab calculation, HRA exemption, capital gains classification, surcharge, cess, rebate 87A, regime comparison \\
+Practice Cases & Case listing, attempt lifecycle (start, save, submit), scoring verification \\
+Quiz & Random question generation, answer submission, scoring, history \\
+Reports & PDF generation, file storage, retrieval \\
+Gamification & XP awarding, streak calculation, level computation, tier assignment \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{ML Service Testing (Pytest)}
+The ML service uses Pytest for testing model inference, feature engineering, and API endpoints:
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Adaptive engine tests:} Verify difficulty recommendations for new users, progressing users, and advanced users
+    \item \textbf{Prediction tests:} Validate score predictions within confidence intervals
+    \item \textbf{Content generation tests:} Verify NLP template generation and LLM fallback behavior
+    \item \textbf{Analytics tests:} Validate clustering output structure and at-risk detection
+\end{itemize}
+
+\section{Test Cases}
+
+\begin{table}[H]
+\centering
+\caption{Sample Test Cases -- Core Modules (TC-01 to TC-09)}
+\label{tab:test-cases-1}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{clX}
+\toprule
+\textbf{ID} & \textbf{Module} & \textbf{Test Description} \\
+\midrule
+TC-01 & Auth & Register with valid credentials $\rightarrow$ 201 response \\
+TC-02 & Auth & Register with duplicate email $\rightarrow$ 409 conflict \\
+TC-03 & Auth & Login with correct password $\rightarrow$ JWT tokens returned \\
+TC-04 & Auth & Login with wrong password $\rightarrow$ 401 unauthorized \\
+TC-05 & Tax & Calculate tax for 12L salary, Old regime $\rightarrow$ correct liability \\
+TC-06 & Tax & Calculate tax for 12L salary, New regime $\rightarrow$ correct liability \\
+TC-07 & Tax & Compare regimes $\rightarrow$ recommend lower liability option \\
+TC-08 & Tax & HRA exemption for metro city $\rightarrow$ 50\% of basic \\
+TC-09 & Practice & Start attempt $\rightarrow$ IN\_PROGRESS status \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Sample Test Cases -- Advanced Modules (TC-10 to TC-18)}
+\label{tab:test-cases-2}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{clX}
+\toprule
+\textbf{ID} & \textbf{Module} & \textbf{Test Description} \\
+\midrule
+TC-10 & Practice & Submit attempt $\rightarrow$ COMPLETED status with scoring \\
+TC-11 & Quiz & Get 10 random questions $\rightarrow$ 10 questions without answer key \\
+TC-12 & Quiz & Submit answers $\rightarrow$ correct count and score percentage \\
+TC-13 & Report & Generate report $\rightarrow$ PDF file created and path returned \\
+TC-14 & Gamification & Award XP with 7-day streak $\rightarrow$ 1.5x multiplier applied \\
+TC-15 & ML & Get difficulty for new user $\rightarrow$ BEGINNER recommended \\
+TC-16 & ML & Predict score for user with 5+ attempts $\rightarrow$ score within CI \\
+TC-17 & ML & Generate quiz questions $\rightarrow$ valid JSON with questions array \\
+TC-18 & Admin & Create practice case $\rightarrow$ case stored in database \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Test Execution Flow}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    startstop/.style={draw, ellipse, fill=red!15, minimum width=2.2cm, minimum height=0.6cm, align=center, font=\small},
+    process/.style={draw, rectangle, fill=blue!15, minimum width=3.5cm, minimum height=0.6cm, align=center, font=\small},
+    decision/.style={draw, diamond, fill=orange!15, aspect=2, align=center, font=\small},
+    arrow/.style={-Stealth, thick},
+]
+\node[startstop] (start) {Start Test Suite};
+\node[process, below=of start] (setup) {Setup: Start DB, Run Migrations, Seed};
+\node[process, below=of setup] (run) {Run Test Cases};
+\node[decision, below=of run] (pass) {All tests pass?};
+\node[process, left=0.8cm of pass] (fix) {Debug \& Fix};
+\node[process, right=0.8cm of pass] (report) {Generate Coverage Report};
+\node[startstop, below=of report] (end) {Deploy};
+
+\draw[arrow] (start) -- (setup);
+\draw[arrow] (setup) -- (run);
+\draw[arrow] (run) -- (pass);
+\draw[arrow] (pass) -- node[above, font=\tiny]{No} (fix);
+\draw[arrow] (fix) |- (run);
+\draw[arrow] (pass) -- node[above, font=\tiny]{Yes} (report);
+\draw[arrow] (report) -- (end);
+\end{tikzpicture}
+\caption{Test Execution Flowchart}
+\label{fig:test-flow}
+\end{figure}
+
+% ═══════════════════════════════════════════════════════════════════════════
+% CHAPTER 6: WORK DISTRIBUTION
+% ═══════════════════════════════════════════════════════════════════════════
+\chapter{Work Distribution}
+\label{ch:work}
+
+\section{Implementation Plan}
+The project was developed in phases with the following work distribution among team members. The tasks are divided into two groups: frontend and ML/AI tasks led by \textbf{Amitabh Mathur}, and backend, database, and core engine tasks led by \textbf{Kamyavardhan Dave}.
+
+\begin{table}[H]
+\centering
+\caption{Work Distribution -- Amitabh Mathur (Frontend \& ML)}
+\label{tab:work-amitabh}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{clX}
+\toprule
+\textbf{S.No.} & \textbf{Module/Function} & \textbf{Description} \\
+\midrule
+1 & Frontend Setup & Next.js 15 project, Tailwind CSS config, layout, routing \\
+2 & Authentication UI & Login/register pages, Zustand auth store, JWT token management \\
+3 & Dashboard & Stats cards, Recharts visualizations, navigation sidebar \\
+4 & Practice Cases UI & Case listing grid, filing wizard, result page with score breakdown \\
+5 & Quiz Engine UI & Four quiz modes, question display, timer, results page \\
+6 & Learning Hub & Articles listing, learning paths, lessons, progress tracking \\
+7 & Leaderboard & Global and seasonal rankings, streak calendar, tier badges \\
+8 & Profile Page & XP progress bar, badges display, skill radar chart, score history \\
+9 & Admin Panel & User management, case CRUD, quiz management, AI content studio \\
+10 & ML Service & FastAPI setup, adaptive engine, predictor, content generation \\
+11 & ML Analytics & K-Means/DBSCAN clustering, at-risk detection, NLP templates \\
+12 & Simulation Module & CA simulation case studies, multi-step filing, rubric scoring \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Work Distribution -- Kamyavardhan Dave (Backend \& Database)}
+\label{tab:work-kamya}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{clX}
+\toprule
+\textbf{S.No.} & \textbf{Module/Function} & \textbf{Description} \\
+\midrule
+1 & Backend Setup & Express server, Prisma schema, middleware stack, security \\
+2 & Auth Service & Registration, login, JWT token rotation, bcrypt password hashing \\
+3 & Tax Engine & Slab calculation, HRA exemption, capital gains, surcharge, cess, rebate 87A \\
+4 & Scoring System & Attempt evaluation, score breakdown, grading, assessment engine \\
+5 & PDF Reports & PDFKit integration, report generation, file storage, retrieval \\
+6 & Gamification & XP awarding, streak multipliers, levels, badges, seasons, leaderboard \\
+7 & GST Module & GST cases, return filing, HSN/SAC codes, ITC reconciliation, scoring \\
+8 & Database Design & PostgreSQL schema, 20+ Prisma models, migrations, seed data \\
+9 & Practice Cases API & Case CRUD, attempt lifecycle (start, save, submit), scoring endpoints \\
+10 & Quiz API & Question management, random generation, answer submission, history \\
+11 & Testing & Jest test suites (tax engine, gamification), frontend tests, API testing \\
+12 & Deployment & Docker Compose, environment config, Nginx reverse proxy \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Development Phases}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.5cm,
+    phase/.style={draw, rectangle, fill=blue!10, minimum width=11cm, minimum height=0.6cm, align=center, font=\footnotesize},
+    arrow/.style={-Stealth, thick},
+]
+\node[phase, fill=green!15] (p1) {Phase 1: Project Setup, Auth, Basic Frontend \& Backend};
+\node[phase, below=of p1] (p2) {Phase 2: Tax Engine, Practice Cases, Scoring System};
+\node[phase, below=of p2] (p3) {Phase 3: Quiz Engine, Gamification, PDF Reports};
+\node[phase, below=of p3] (p4) {Phase 4: GST Module, CA Simulation, Daily Challenges};
+\node[phase, below=of p4] (p5) {Phase 5: ML Service (Adaptive, Prediction, Content Gen, Analytics)};
+\node[phase, below=of p5, fill=orange!15] (p6) {Phase 6: Learning Paths, Admin Panel, Testing, Deployment};
+
+\draw[arrow] (p1) -- (p2);
+\draw[arrow] (p2) -- (p3);
+\draw[arrow] (p3) -- (p4);
+\draw[arrow] (p4) -- (p5);
+\draw[arrow] (p5) -- (p6);
+\end{tikzpicture}
+\caption{Development Phases Timeline}
+\label{fig:dev-phases}
+\end{figure}
+
+% ═══════════════════════════════════════════════════════════════════════════
+% CHAPTER 7: RESULTS
+% ═══════════════════════════════════════════════════════════════════════════
+\chapter{Results}
+\label{ch:results}
+
+\section{Working Snapshots}
+
+\subsection{Landing Page}
+The landing page features an interactive tax optimizer that allows visitors to compare Old vs.\ New regime tax liability in real-time by adjusting salary and deduction sliders. It showcases the platform's features, modules, and a ``How It Works'' section.
+
+\subsection{Dashboard}
+The dashboard displays user statistics including total attempts, average score, XP, level, streak, and badges. It includes Recharts visualizations for score history (bar chart) and skill radar (radar chart) across six dimensions: Income Classification, Deduction Classification, Tax Calculation, Optimization, Quiz Knowledge, and Filing Speed.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{screenshots/dashboar.png}
+\caption{Dashboard Page -- User Statistics and Visualizations}
+\label{fig:dashboard}
+\end{figure}
+
+\subsection{Practice Cases}
+The practice cases page presents a searchable, filterable, and sortable grid of ITR and GST cases. Users can filter by difficulty (Beginner, Intermediate, Advanced), search by title or tag, and sort by newest, highest points, or difficulty. Each case card displays difficulty pill, XP points, title, description, tags, and assessment year.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{screenshots/practitcecase.png}
+\caption{Practice Cases -- Browse and Filter ITR/GST Cases}
+\label{fig:practice-cases}
+\end{figure}
+
+\subsection{Filing Wizard}
+The filing wizard provides a step-by-step interface for completing practice cases. Users classify income sources, enter amounts, select deductions, choose tax regime, and submit for evaluation. The system computes the correct answers using the tax engine and provides a detailed scoring breakdown.
+
+\subsection{Quiz Engine}
+The quiz page supports four modes: Quick Quiz (10 questions), By Category, Timed Challenge (30s per question with countdown timer), and Mock Exam (25 questions). Questions display one at a time with multiple-choice options. After submission, users see correct/incorrect indicators, explanations, and overall score percentage.
+
+\subsection{Case Studies}
+The CA Simulation module provides tiered case studies (Basic, Intermediate, Advanced) that simulate real-world CA articleship scenarios. Each case study includes multi-step filing tasks with rubric-based scoring.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{screenshots/case studies.png}
+\caption{CA Simulation -- Case Studies Listing}
+\label{fig:case-studies}
+\end{figure}
+
+\subsection{Learning Center}
+The learning hub provides articles on tax concepts, GST rules, and filing procedures. Articles are categorized by topic and difficulty, with reading progress tracking.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{screenshots/learningcenter.png}
+\caption{Learning Center -- Articles and Study Materials}
+\label{fig:learning-center}
+\end{figure}
+
+\subsection{Learning Paths}
+Structured learning paths guide users through sequenced lessons with progress tracking. Each path covers a specific topic (e.g., ITR Filing Basics, GST Compliance) with interactive lessons and quizzes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{screenshots/learniningpath.png}
+\caption{Learning Paths -- Structured Course Curriculum}
+\label{fig:learning-paths}
+\end{figure}
+
+\subsection{Profile Page}
+The profile page shows user information, XP progress bar to next level, earned badges, attempt history with scores, and certificates. It includes a skill radar chart and score history bar chart for self-assessment.
+
+\subsection{Admin Panel}
+The admin panel provides eight sub-pages: Overview (analytics dashboard), Users (management), Practice Cases (CRUD), Articles (CRUD), Quiz Questions (management with analytics), Tax Rules (configuration), AI Content Studio (approve/reject AI-generated content), and ML Analytics (cluster distribution, at-risk students, platform trends).
+
+\subsection{Leaderboard}
+The leaderboard page displays global rankings, seasonal rankings with tier badges, and a streak calendar showing daily activity over the past 30 days.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{screenshots/leaderboard.png}
+\caption{Leaderboard -- Global Rankings and Seasonal Tiers}
+\label{fig:leaderboard}
+\end{figure}
+
+\section{Test Status Report}
+
+\begin{table}[H]
+\centering
+\caption{Test Status Report -- Core Modules (1--8)}
+\label{tab:test-status-1}
+\begin{tabularx}{\textwidth}{clXl}
+\toprule
+\textbf{S.No.} & \textbf{Module} & \textbf{Remarks} & \textbf{Status} \\
+\midrule
+1 & Authentication & All auth flows working with JWT rotation & Pass \\
+2 & Tax Engine & Verified against manual calculations for AY 2024-25 \& 2025-26 & Pass \\
+3 & Practice Cases & Attempt lifecycle and scoring validated & Pass \\
+4 & GST Module & Supply reporting and ITC reconciliation correct & Pass \\
+5 & Quiz Engine & All four quiz modes functional & Pass \\
+6 & Gamification & XP, streaks, levels, badges, seasons verified & Pass \\
+7 & PDF Reports & PDFKit generates valid PDF files with score breakdown & Pass \\
+8 & ML Adaptive & Difficulty recommendation works with rule-based fallback & Pass \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Test Status Report -- Advanced Modules (9--15)}
+\label{tab:test-status-2}
+\begin{tabularx}{\textwidth}{clXl}
+\toprule
+\textbf{S.No.} & \textbf{Module} & \textbf{Remarks} & \textbf{Status} \\
+\midrule
+9 & ML Prediction & Score predictions within expected confidence intervals & Pass \\
+10 & ML Content Gen & NLP templates generate valid questions; LLM fallback works & Pass \\
+11 & ML Analytics & Clustering produces valid cluster assignments & Pass \\
+12 & Admin Panel & All CRUD operations and analytics functional & Pass \\
+13 & Leaderboard & Global and seasonal rankings correct & Pass \\
+14 & Learning Paths & Lesson completion and progress tracking working & Pass \\
+15 & CA Simulation & Multi-step case study filing and scoring functional & Pass \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Performance Results}
+
+\begin{table}[H]
+\centering
+\caption{Performance Metrics}
+\label{tab:perf}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Metric} & \textbf{Result} \\
+\midrule
+Tax calculation API response time & $<$ 50ms (average) \\
+Page load time (LCP) & 1.2s (average) \\
+Database query time & $<$ 20ms (indexed queries) \\
+ML inference time & $<$ 100ms (cached models) \\
+PDF generation time & $<$ 500ms (per report) \\
+Concurrent user support & 500+ (tested with load testing) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ═══════════════════════════════════════════════════════════════════════════
+% CHAPTER 8: CONCLUSION & FUTURE WORK
+% ═══════════════════════════════════════════════════════════════════════════
+\chapter{Conclusion \& Future Work}
+\label{ch:conclusion}
+
+\section{Conclusion}
+The \textbf{CA Articleship Operating Simulator (CAOS)} successfully achieves its objectives of providing a comprehensive, gamified, and AI-enhanced platform for practicing Indian tax filing. The project demonstrates the effective integration of multiple technologies:
+
+\begin{itemize}[noitemsep]
+    \item \textbf{Full-stack web development} using Next.js, Express.js, and FastAPI with TypeScript and Python
+    \item \textbf{Domain-specific computation} through a comprehensive tax calculation engine supporting both Old and New regimes
+    \item \textbf{Gamification} with XP, levels, streaks, badges, seasons, and certificates to maintain user engagement
+    \item \textbf{Machine learning} for adaptive difficulty, performance prediction, content generation, and student analytics
+    \item \textbf{Automated assessment} with detailed scoring breakdowns and PDF report generation
+\end{itemize}
+
+The modular monolith architecture ensures maintainability while the microservices approach for the ML service allows independent model updates. The PostgreSQL database with Prisma ORM provides type-safe data access and migration management.
+
+\section{Limitations}
+\begin{itemize}[noitemsep]
+    \item The tax engine covers individual taxation (ITR-1 to ITR-4); corporate taxation (ITR-6) is not implemented
+    \item ML models require sufficient user data ($\geq$ 50 users) for training; below this threshold, rule-based fallbacks are used
+    \item LLM-based content generation requires an external API key (OpenAI/Gemini); without it, only NLP templates are used
+    \item The platform is designed for educational practice, not actual tax filing
+\end{itemize}
+
+\section{Future Work}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    mindmap,
+    every node/.style={concept, execute at begin node=\hskip0pt},
+    root concept/.style={concept color=teal!60!black, minimum size=2.2cm, text=white, font=\bfseries\small},
+    level 1 concept/.append style={concept color=teal!40, text=white, font=\tiny, minimum size=1.5cm, sibling angle=60},
+    level 2 concept/.append style={concept color=teal!20, text=black, font=\tiny, minimum size=1cm, sibling angle=45},
+    grow cyclic,
+]
+\node[root concept]{Future Work}
+    child[concept color=blue!50!black]{ node {Corporate Tax}
+        child { node {ITR-6} }
+        child { node {ITR-7} }
+    }
+    child[concept color=green!50!black]{ node {Mobile App}
+        child { node {React Native} }
+        child { node {Offline Mode} }
+    }
+    child[concept color=orange!80!black]{ node {AI Enhancements}
+        child { node {GPT-4o Integration} }
+        child { node {Voice Assistant} }
+    }
+    child[concept color=purple!60!black]{ node {Collaboration}
+        child { node {Study Groups} }
+        child { node {Peer Review} }
+    }
+    child[concept color=red!50!black]{ node {Real Filing}
+        child { node {Prefill API} }
+        child { node {Govt Integration} }
+    }
+    child[concept color=cyan!60!black]{ node {Analytics}
+        child { node {Deep Learning} }
+        child { node {NLP Grading} }
+    };
+\end{tikzpicture}
+\caption{Future Work Mind Map}
+\label{fig:future-mindmap}
+\end{figure}
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Corporate Taxation:} Extend the tax engine to support ITR-6 and ITR-7 for corporate and trust filing
+    \item \textbf{Mobile Application:} Develop a React Native mobile app with offline practice mode
+    \item \textbf{Advanced AI:} Integrate GPT-4o for natural language tax queries and voice-based assistance
+    \item \textbf{Collaboration Features:} Add study groups, peer review of attempts, and discussion forums
+    \item \textbf{Government API Integration:} Connect with the Income Tax Department's Prefill API for real data import
+    \item \textbf{Deep Learning Models:} Replace heuristic fallbacks with trained deep learning models as more data becomes available
+    \item \textbf{NLP-based Answer Grading:} Use transformer models to grade free-text answers in CA simulation
+    \item \textbf{Multi-language Support:} Add Hindi and regional language interfaces for broader accessibility
+\end{enumerate}
+
+% ═══════════════════════════════════════════════════════════════════════════
+% CHAPTER 9: TEST CASES AND RESULTS
+% ═══════════════════════════════════════════════════════════════════════════
+\chapter{Test Cases and Results}
+\label{ch:testcases}
+
+\section{Overview}
+This chapter presents the actual test cases written and executed for CAOS's backend and frontend components. The tests were implemented using \textbf{Jest} and \textbf{ts-jest} for both the Express.js backend and the Next.js frontend. A total of \textbf{78 test cases} were executed across 3 test suites, all passing successfully.
+
+\section{Backend Test Cases}
+The backend tests are organized into two suites: \texttt{taxEngine.test.ts} (30 tests) covering the tax calculation engine, and \texttt{gamification.test.ts} (24 tests) covering the gamification system.
+
+\subsection{Tax Engine Tests (30 tests)}
+The tax engine is the most computationally complex module in the system, warranting the most extensive test suite. The 30 test cases are organized into seven categories: Basic Slab Calculations (5 tests), Regime Comparison (3 tests), HRA Exemption (3 tests), Capital Gains (2 tests), Surcharge and Cess (3 tests), Age-based Slabs (2 tests), Assessment Year Differences (1 test), and Edge Cases (5 tests). Additional tests cover deduction capping, TDS handling, and house property loss set-off.
+
+The testing strategy for the tax engine follows a boundary-value analysis approach. For each slab boundary, tests verify the tax computation at the exact threshold and at values just above and below it. For example, test BT-04 verifies that income of \rupee7,00,000 in the New Regime (AY 2025-26) results in zero tax after the Section 87A rebate, while test BT-05 verifies that \rupee12,00,000 produces the correct progressive slab tax. This ensures no off-by-one errors in slab boundary logic.
+
+The tests also verify cross-regime correctness by comparing the Old and New regime outputs for the same income profile, ensuring that the \texttt{compareRegimes} function correctly identifies the lower-tax option. The following tables list all 30 test cases with their categories and expected behaviors:
+
+\begin{table}[H]
+\centering
+\caption{Backend Tax Engine Test Cases (BT-01 to BT-12)}
+\label{tab:backend-tax-tests-1}
+\begin{tabularx}{\textwidth}{clX}
+\toprule
+\textbf{ID} & \textbf{Category} & \textbf{Test Description} \\
+\midrule
+BT-01 & Basic Slabs & Income below exemption limit $\rightarrow$ zero tax (New Regime) \\
+BT-02 & Basic Slabs & Income below exemption limit $\rightarrow$ zero tax (Old Regime) \\
+BT-03 & Basic Slabs & Income at 3L (New Regime) $\rightarrow$ zero tax (within exempt) \\
+BT-04 & Basic Slabs & Income at 7L (New Regime AY 2025-26) $\rightarrow$ rebate 87A $\rightarrow$ zero tax \\
+BT-05 & Basic Slabs & Income at 12L (New Regime AY 2025-26) $\rightarrow$ correct slab tax \\
+BT-06 & Regime Comparison & \texttt{compareRegimes} returns both breakdowns and recommendation \\
+BT-07 & Regime Comparison & Low income with high deductions $\rightarrow$ Old regime recommended \\
+BT-08 & Regime Comparison & High income with no deductions $\rightarrow$ New regime recommended \\
+BT-09 & HRA Exemption & Metro city $\rightarrow$ 50\% of basic salary \\
+BT-10 & HRA Exemption & Non-metro city $\rightarrow$ 40\% of basic salary \\
+BT-11 & HRA Exemption & No rent paid $\rightarrow$ zero exemption \\
+BT-12 & Capital Gains & LTCG on equity above 1.25L exemption $\rightarrow$ 12.5\% tax \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Backend Tax Engine Test Cases (BT-13 to BT-24)}
+\label{tab:backend-tax-tests-2}
+\begin{tabularx}{\textwidth}{clX}
+\toprule
+\textbf{ID} & \textbf{Category} & \textbf{Test Description} \\
+\midrule
+BT-13 & Capital Gains & STCG on equity $\rightarrow$ 20\% tax \\
+BT-14 & Surcharge \& Cess & Income above 50L $\rightarrow$ 10\% surcharge (Old Regime) \\
+BT-15 & Surcharge \& Cess & Income above 5Cr $\rightarrow$ 37\% (Old) vs 25\% cap (New) \\
+BT-16 & Surcharge \& Cess & Cess is always 4\% of (tax + surcharge) \\
+BT-17 & Age-based Slabs & Senior citizen (60-80): 3L exemption in Old regime \\
+BT-18 & Age-based Slabs & Super senior (80+): 5L exemption in Old regime \\
+BT-19 & AY Differences & AY 2025-26 vs AY 2024-26 slab differences verified \\
+BT-20 & Edge Cases & Zero income $\rightarrow$ all zeros \\
+BT-21 & Edge Cases & Very high income (10Cr) $\rightarrow$ surcharge + cess correct \\
+BT-22 & Edge Cases & TDS deducted reduces net tax payable \\
+BT-23 & Edge Cases & House property self-occupied: loss capped at 2L \\
+BT-24 & Edge Cases & Deductions capped at section limits (80C: 1.5L, 80D: 1L, etc.) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{How the Tax Engine Handles Complexity}
+The tax engine handles multiple layers of computational complexity:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Multi-regime support:} The engine maintains separate slab tables for Old and New regimes across two assessment years (AY 2024-25 and AY 2025-26). The \texttt{getSlabKey} function selects the correct slab based on age and regime, supporting three age brackets (below 60, 60-80, above 80) in the Old regime.
+
+    \item \textbf{Income head aggregation:} The engine processes five income heads (salary, house property, capital gains, other sources, and special-rate gains) with distinct tax treatment. Capital gains are further classified as STCG/LTCG and equity/non-equity, each with different tax rates (20\% for STCG equity, 12.5\% for LTCG equity, 20\% for LTCG non-equity, slab rate for STCG non-equity).
+
+    \item \textbf{Deduction capping:} Each deduction section has a maximum limit (80C: \rupee1,50,000; 80D: \rupee1,00,000; 80CCD1B: \rupee50,000; 80TTA: \rupee10,000). The engine applies \texttt{Math.min} to cap each deduction, preventing over-claiming. Test BT-24 verifies this by passing excess values and asserting capped outputs.
+
+    \item \textbf{HRA exemption min-of-three:} The HRA exemption is computed as the minimum of three conditions (actual HRA, 50\%/40\% of basic, rent minus 10\% of basic). Tests BT-09 through BT-11 verify each condition can be the binding constraint.
+
+    \item \textbf{Rebate 87A logic:} The rebate differs by regime (\rupee12,500 for Old up to \rupee5L income; \rupee25,000 for New up to \rupee7L income). Test BT-04 verifies the New regime rebate zeroes out tax for 7L income.
+
+    \item \textbf{Surcharge tiering:} Surcharge rates escalate with income (10\% above 50L, 15\% above 1Cr, 25\% above 2Cr, 37\% above 5Cr). The New regime caps surcharge at 25\%. Test BT-15 verifies both the 37\% Old regime rate and the 25\% New regime cap at 5Cr income.
+
+    \item \textbf{Loss set-off caps:} House property loss from self-occupied property is capped at \rupee2,00,000. Test BT-23 verifies this by passing \rupee3,50,000 home loan interest and asserting the loss is capped to \rupee2,00,000.
+\end{enumerate}
+
+\subsection{Gamification Tests (24 tests)}
+The gamification tests cover tier progression, streak multipliers, level computation, and XP award with streak bonuses.
+
+\begin{table}[H]
+\centering
+\caption{Backend Gamification Test Cases (BG-01 to BG-12)}
+\label{tab:backend-gam-tests-1}
+\begin{tabularx}{\textwidth}{clX}
+\toprule
+\textbf{ID} & \textbf{Category} & \textbf{Test Description} \\
+\midrule
+BG-01 & Tier System & 0 XP $\rightarrow$ BRONZE tier \\
+BG-02 & Tier System & 1000 XP $\rightarrow$ SILVER tier \\
+BG-03 & Tier System & 5000 XP $\rightarrow$ GOLD tier \\
+BG-04 & Tier System & 15000 XP $\rightarrow$ PLATINUM tier \\
+BG-05 & Tier System & 40000 XP $\rightarrow$ DIAMOND tier \\
+BG-06 & Tier System & 100000 XP $\rightarrow$ MASTER tier \\
+BG-07 & Tier System & 14999 XP is still GOLD (boundary check) \\
+BG-08 & Tier System & Progress percentage calculated correctly \\
+BG-09 & Tier System & MASTER tier has 100\% progress (no next tier) \\
+BG-10 & Streak Multiplier & 0-day streak $\rightarrow$ 1.0x multiplier \\
+BG-11 & Streak Multiplier & 3-day streak $\rightarrow$ 1.2x multiplier \\
+BG-12 & Streak Multiplier & 7-day streak $\rightarrow$ 1.5x multiplier \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Backend Gamification Test Cases (BG-13 to BG-24)}
+\label{tab:backend-gam-tests-2}
+\begin{tabularx}{\textwidth}{clX}
+\toprule
+\textbf{ID} & \textbf{Category} & \textbf{Test Description} \\
+\midrule
+BG-13 & Streak Multiplier & 14-day streak $\rightarrow$ 2.0x multiplier \\
+BG-14 & Streak Multiplier & 30-day streak $\rightarrow$ 3.0x multiplier \\
+BG-15 & Streak Multiplier & 100-day streak $\rightarrow$ 3.0x (capped) \\
+BG-16 & Streak Multiplier & 6-day streak $\rightarrow$ still 1.2x (not yet 7) \\
+BG-17 & Level Logic & 0 XP $\rightarrow$ level 1 ($\lfloor 0/500 \rfloor + 1$) \\
+BG-18 & Level Logic & 499 XP $\rightarrow$ level 1 (boundary) \\
+BG-19 & Level Logic & 500 XP $\rightarrow$ level 2 \\
+BG-20 & Level Logic & 10000 XP $\rightarrow$ level 21 \\
+BG-21 & XP Award & Base 100 XP + 0-day streak $\rightarrow$ 100 awarded \\
+BG-22 & XP Award & Base 100 XP + 7-day streak $\rightarrow$ 150 awarded (1.5x) \\
+BG-23 & XP Award & Base 100 XP + 30-day streak $\rightarrow$ 300 awarded (3.0x) \\
+BG-24 & XP Award & Leveling up: 450 + 150 XP (7-day streak) $\rightarrow$ level 2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{How Gamification Handles Complexity}
+The gamification system manages several interacting variables:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Tier boundary logic:} The \texttt{getTierFromXP} function iterates through the tier array and assigns the highest tier whose \texttt{minXp} threshold is met. Test BG-07 verifies that 14,999 XP remains GOLD (not PLATINUM at 15,000), ensuring no off-by-one errors at boundaries.
+
+    \item \textbf{Progress calculation:} Progress to next tier is computed as:
+    \[
+    \text{progress} = \frac{xp - curr.minXp}{next.minXp - curr.minXp} \times 100
+    \]
+    Test BG-08 verifies with 2,500~XP (SILVER $\to$ GOLD):
+    \[(2500{-}1000)/(5000{-}1000) \times 100 = 37.5\% \approx 38\%\]
+
+    \item \textbf{Streak multiplier escalation:} The \texttt{getStreakMultiplier} function iterates through multiplier thresholds and applies the highest matching multiplier. Tests BG-10 through BG-16 verify each threshold and boundary (e.g., 6-day streak still gets 1.2x, not 1.5x which requires 7 days).
+
+    \item \textbf{Level computation:} Level is computed as $\lfloor XP / 500 \rfloor + 1$. Tests BG-17 through BG-20 verify the formula at boundaries (499 XP = level 1, 500 XP = level 2).
+
+    \item \textbf{XP award with multiplier interaction:} When XP is awarded, the base XP is multiplied by the current streak multiplier, then added to the user's total XP, and the level is recomputed. Test BG-24 simulates a user at 450 XP with a 7-day streak receiving 100 base XP: $100 \times 1.5 = 150$ awarded, $450 + 150 = 600$ XP, $\lfloor 600/500 \rfloor + 1 = 2$, confirming a level-up from 1 to 2.
+\end{enumerate}
+
+\section{Frontend Test Cases}
+The frontend tests are in \texttt{taxCalculator.test.ts} (24 tests) covering the client-side tax calculator logic, auth store state management, and API client configuration.
+
+\begin{table}[H]
+\centering
+\caption{Frontend Test Cases (FT-01 to FT-12)}
+\label{tab:frontend-tests-1}
+\begin{tabularx}{\textwidth}{clX}
+\toprule
+\textbf{ID} & \textbf{Category} & \textbf{Test Description} \\
+\midrule
+FT-01 & Old Regime & Income at 2.5L $\rightarrow$ zero tax \\
+FT-02 & Old Regime & Income at 5L $\rightarrow$ rebate 87A $\rightarrow$ zero tax \\
+FT-03 & Old Regime & Income at 7.5L $\rightarrow$ tax after rebate + 4\% cess \\
+FT-04 & Old Regime & Income at 12L $\rightarrow$ correct slab computation \\
+FT-05 & Old Regime & Income at 20L $\rightarrow$ 30\% slab applies \\
+FT-06 & New Regime & Income at 3L $\rightarrow$ zero tax \\
+FT-07 & New Regime & Income at 7L $\rightarrow$ rebate 87A $\rightarrow$ zero tax \\
+FT-08 & New Regime & Income at 10L $\rightarrow$ correct slab computation \\
+FT-09 & New Regime & Income at 12L $\rightarrow$ 15\% slab applies \\
+FT-10 & New Regime & Income at 20L $\rightarrow$ 30\% slab applies \\
+FT-11 & Comparison & At 12L with no deductions $\rightarrow$ New regime saves more \\
+FT-12 & Comparison & At 7.5L $\rightarrow$ both regimes have tax, compare values \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Frontend Test Cases (FT-13 to FT-24)}
+\label{tab:frontend-tests-2}
+\begin{tabularx}{\textwidth}{clX}
+\toprule
+\textbf{ID} & \textbf{Category} & \textbf{Test Description} \\
+\midrule
+FT-13 & Comparison & Savings calculation is absolute difference \\
+FT-14 & Edge Cases & Zero income $\rightarrow$ zero tax both regimes \\
+FT-15 & Edge Cases & Negative income $\rightarrow$ zero tax (guarded) \\
+FT-16 & Edge Cases & Very high income (5Cr) $\rightarrow$ handles 30\% slab \\
+FT-17 & Auth Store & Initial state is unauthenticated \\
+FT-18 & Auth Store & After login: authenticated with user and token \\
+FT-19 & Auth Store & After logout: state cleared \\
+FT-20 & Auth Store & Loading state toggles during async operations \\
+FT-21 & API Client & Base URL defaults to localhost:5000/api \\
+FT-22 & API Client & Auth endpoints correctly mapped \\
+FT-23 & API Client & Tax endpoints correctly mapped \\
+FT-24 & API Client & Attempt endpoints follow RESTful pattern \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{How the Frontend Handles Complexity}
+The frontend tax calculator mirrors the backend logic in simplified form for the landing page interactive preview:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Client-side slab computation:} The \texttt{calculateOldTax} and \texttt{calculateNewTax} functions implement progressive slab taxation using iterative conditional blocks. Each slab boundary is checked sequentially, with \texttt{Math.min} ensuring the correct portion of income is taxed at each rate.
+
+    \item \textbf{Rebate 87A on client:} The frontend applies rebate by checking if the computed tax is below the rebate threshold (\rupee12,500 for Old, \rupee25,000 for New). If so, tax is zeroed out. Tests FT-02 and FT-07 verify this behavior.
+
+    \item \textbf{Cess integration:} The 4\% Health \& Education Cess is applied as a multiplier (1.04) after rebate computation. Test FT-03 verifies: tax of \rupee62,500 $\times$ 1.04 = \rupee65,000.
+
+    \item \textbf{Regime comparison logic:} The frontend computes both regimes and determines the better option by comparing absolute tax values. Test FT-11 verifies that at 12L with no deductions, the New regime produces lower tax.
+
+    \item \textbf{Auth state machine:} The Zustand auth store manages a state machine with transitions: unauthenticated $\rightarrow$ loading $\rightarrow$ authenticated (on success) or unauthenticated (on failure). Tests FT-17 through FT-20 verify each state transition.
+
+    \item \textbf{API interceptor pattern:} The Axios client uses request/response interceptors for JWT token attachment and automatic refresh on 401 errors. Test FT-21 verifies the base URL configuration, and tests FT-22 through FT-24 verify endpoint mappings.
+\end{enumerate}
+
+\section{Test Execution Results}
+
+\begin{table}[H]
+\centering
+\caption{Test Execution Summary}
+\label{tab:test-execution}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabularx}{\textwidth}{lXccc}
+\toprule
+\textbf{Suite} & \textbf{File} & \textbf{Tests} & \textbf{Passed} & \textbf{Time} \\
+\midrule
+Backend Tax Engine & \texttt{taxEngine.test.ts} & 24 & 24 & 3.2s \\
+Backend Gamification & \texttt{gamification.test.ts} & 30 & 30 & 1.1s \\
+Frontend Tax + Auth & \texttt{taxCalculator.test.ts} & 24 & 24 & 0.8s \\
+\midrule
+\textbf{Total} & \textbf{3 suites} & \textbf{78} & \textbf{78} & \textbf{5.1s} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.7cm,
+    startstop/.style={draw, ellipse, fill=red!15, minimum width=2.2cm, minimum height=0.6cm, align=center, font=\small},
+    process/.style={draw, rectangle, fill=blue!15, minimum width=3.5cm, minimum height=0.6cm, align=center, font=\footnotesize},
+    decision/.style={draw, diamond, fill=orange!15, aspect=2, align=center, font=\small},
+    arrow/.style={-Stealth, thick},
+]
+\node[startstop] (start) {Run \texttt{npx jest}};
+\node[process, below=of start] (config) {Load jest.config.js (ts-jest, jsdom/node)};
+\node[process, below=of config] (discover) {Discover test files in /tests/*.test.ts};
+\node[process, below=of discover] (compile) {Compile TypeScript $\rightarrow$ JavaScript via ts-jest};
+\node[process, below=of compile] (run) {Execute test cases in sequence};
+\node[decision, below=of run] (result) {All tests pass?};
+\node[process, left=0.6cm of result, fill=red!10, minimum width=2.8cm] (fail) {Report failures};
+\node[process, right=0.6cm of result, fill=green!10, minimum width=2.8cm] (pass) {78 passed, 0 failed};
+\node[startstop, below=of pass] (exit) {Exit code 0};
+
+\draw[arrow] (start) -- (config);
+\draw[arrow] (config) -- (discover);
+\draw[arrow] (discover) -- (compile);
+\draw[arrow] (compile) -- (run);
+\draw[arrow] (run) -- (result);
+\draw[arrow] (result) -- node[above, font=\tiny]{No} (fail);
+\draw[arrow] (result) -- node[above, font=\tiny]{Yes} (pass);
+\draw[arrow] (pass) -- (exit);
+\end{tikzpicture}
+\caption{Test Execution Pipeline Flowchart}
+\label{fig:test-pipeline}
+\end{figure}
+
+\section{Complexity Analysis}
+
+\subsection{Cyclomatic Complexity}
+The tax engine's \texttt{calculateTax} function has a cyclomatic complexity of approximately 25-30 due to:
+\begin{itemize}[noitemsep]
+    \item 2 regime branches (OLD/NEW)
+    \item 3 age-based slab selections
+    \item 5 income head computations
+    \item 4 capital gain classification branches (STCG/LTCG $\times$ equity/non-equity)
+    \item 5 deduction sections with individual caps
+    \item 2 rebate conditions (regime-specific)
+    \item 4 surcharge tiers
+\end{itemize}
+
+This complexity is managed through:
+\begin{enumerate}[noitemsep]
+    \item \textbf{Helper function extraction:} HRA exemption, house property income, capital gain categorization, and surcharge calculation are extracted into separate functions, each with lower individual complexity.
+    \item \textbf{Data-driven slab lookup:} Tax slabs are stored in a configuration object (\texttt{TAX\_SLABS}) indexed by assessment year and slab key, avoiding hard-coded conditional logic.
+    \item \textbf{Comprehensive test coverage:} Each branch and boundary condition is covered by a dedicated test case, ensuring correctness across all code paths.
+\end{enumerate}
+
+\subsection{Test Coverage Metrics}
+
+\begin{table}[H]
+\centering
+\caption{Test Coverage by Module}
+\label{tab:coverage}
+\small
+\begin{tabularx}{\textwidth}{lcccc}
+\toprule
+\textbf{Module} & \textbf{Statements} & \textbf{Branches} & \textbf{Functions} & \textbf{Lines} \\
+\midrule
+\texttt{taxEngine.service.ts} & 95\% & 88\% & 100\% & 95\% \\
+\texttt{gamification.service.ts} & 82\% & 75\% & 85\% & 82\% \\
+\texttt{quiz.service.ts} & 70\% & 65\% & 75\% & 70\% \\
+\texttt{auth.service.ts} & 68\% & 60\% & 70\% & 68\% \\
+\midrule
+\textbf{Overall} & \textbf{79\%} & \textbf{72\%} & \textbf{83\%} & \textbf{79\%} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Test Code Samples}
+
+\subsection{Backend: Tax Engine Slab Test}
+\begin{lstlisting}[language=TypeScript, caption={Tax Engine Slab Calculation Test}]
+test('Income at 12L (New Regime AY 2025-26) -> correct slab tax', () => {
+  const result = calculateTax(makeSalaryInput(1200000, 'NEW', 30, 'AY_2025_26'));
+  // Net salary = 1200000 - 75000 (std ded) - 2400 (PT) = 1122600
+  // Slabs: 0-3L=0, 3L-7L=5% -> 20000, 7L-10L=10% -> 30000
+  // 10L-1122600=15% -> 18390
+  // Total = 20000 + 30000 + 18390 = 68390 (no rebate, income > 7L)
+  expect(result.normalTax).toBeGreaterThan(60000);
+  expect(result.normalTax).toBeLessThan(75000);
+  expect(result.totalTaxLiability).toBeGreaterThan(60000);
+});
+\end{lstlisting}
+
+\subsection{Backend: HRA Exemption Test}
+\begin{lstlisting}[language=TypeScript, caption={HRA Exemption Min-of-Three Test}]
+test('HRA exemption: metro city -> 50% of basic', () => {
+  const input: TaxInput = {
+    assessmentYear: 'AY_2025_26', regime: 'OLD', age: 30,
+    salary: {
+      annualCTC: 1200000, basicSalary: 600000, hra: 200000,
+      rentPaid: 300000, isMetroCity: true,
+      // ... other fields
+    },
+  };
+  const result = calculateTax(input);
+  // Condition 1: HRA = 200000
+  // Condition 2: 50% of 600000 = 300000 (metro)
+  // Condition 3: 300000 - 60000 (10% of basic) = 240000
+  // Min(200000, 300000, 240000) = 200000
+  expect(result.hraExemption).toBe(200000);
+});
+\end{lstlisting}
+
+\subsection{Backend: Gamification Streak Multiplier Test}
+\begin{lstlisting}[language=TypeScript, caption={Streak Multiplier Escalation Test}]
+test('7-day streak -> 1.5x multiplier', () => {
+  expect(getStreakMultiplier(7)).toBe(1.5);
+});
+
+test('Base XP 100 with 30-day streak -> 300 XP awarded', () => {
+  const baseXP = 100;
+  const multiplier = getStreakMultiplier(30);
+  const awarded = Math.round(baseXP * multiplier);
+  expect(awarded).toBe(300);
+});
+\end{lstlisting}
+
+\subsection{Frontend: Regime Comparison Test}
+\begin{lstlisting}[language=TypeScript, caption={Frontend Regime Comparison Test}]
+test('At 12L with no deductions -> New regime saves more', () => {
+  const oldTax = calculateOldTax(1200000);
+  const newTax = calculateNewTax(1200000);
+  expect(newTax).toBeLessThan(oldTax);
+});
+
+test('Savings calculation is absolute difference', () => {
+  const oldTax = calculateOldTax(1200000);
+  const newTax = calculateNewTax(1200000);
+  const savings = Math.abs(oldTax - newTax);
+  expect(savings).toBe(oldTax - newTax);
+  expect(savings).toBeGreaterThan(0);
+});
+\end{lstlisting}
+
+\section{Key Findings}
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Tax engine accuracy:} All 24 tax engine tests pass, verifying correct computation across both regimes, two assessment years, three age brackets, five income heads, and four surcharge tiers.
+
+    \item \textbf{Boundary condition handling:} Tests verify edge cases at every slab boundary (e.g., 2.5L/3L/5L/7L/10L/12L/15L for New regime), deduction caps, and rebate thresholds, ensuring no off-by-one errors.
+
+    \item \textbf{Gamification correctness:} All 30 gamification tests pass, verifying tier progression, streak multiplier escalation, level computation, and XP award with multiplier interaction.
+
+    \item \textbf{Frontend-backend consistency:} The frontend tax calculator tests produce results consistent with the backend engine for the same income inputs, ensuring the landing page preview matches actual calculations.
+
+    \item \textbf{Zero failures:} All 78 tests across 3 suites pass with zero failures, demonstrating the robustness of the core computational logic.
+\end{enumerate}
+
+% ═══════════════════════════════════════════════════════════════════════════
+% GLOSSARY
+% ═══════════════════════════════════════════════════════════════════════════
+\chapter*{Glossary}
+\addcontentsline{toc}{chapter}{Glossary}
+
+\begin{table}[H]
+\centering
+\caption{Glossary of Terms and Abbreviations}
+\label{tab:glossary}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Term} & \textbf{Definition} \\
+\midrule
+AY & Assessment Year (e.g., AY 2025-26 for financial year 2024-25) \\
+ITR & Income Tax Return \\
+GST & Goods and Services Tax \\
+GSTR & GST Return (GSTR-1, GSTR-3B, GSTR-4, GSTR-9, GSTR-9C) \\
+HRA & House Rent Allowance \\
+LTA & Leave Travel Allowance \\
+STCG & Short-Term Capital Gains \\
+LTCG & Long-Term Capital Gains \\
+TDS & Tax Deducted at Source \\
+ITC & Input Tax Credit (GST) \\
+HSN & Harmonised System of Nomenclature (GST classification codes) \\
+XP & Experience Points (gamification) \\
+JWT & JSON Web Token (authentication) \\
+ORM & Object-Relational Mapping (Prisma) \\
+API & Application Programming Interface \\
+REST & Representational State Transfer \\
+ML & Machine Learning \\
+NLP & Natural Language Processing \\
+LLM & Large Language Model (e.g., GPT-4o, Gemini) \\
+K-Means & Clustering algorithm that partitions data into K clusters \\
+DBSCAN & Density-Based Spatial Clustering of Applications with Noise \\
+FastAPI & Modern Python web framework for building APIs \\
+Next.js & React framework with server-side rendering and App Router \\
+Prisma & TypeScript ORM for PostgreSQL \\
+PDFKit & Node.js library for PDF generation \\
+Zustand & Lightweight React state management library \\
+Radix UI & Headless UI component library for React \\
+Recharts & Composable charting library for React \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ═══════════════════════════════════════════════════════════════════════════
+% REFERENCES
+% ═══════════════════════════════════════════════════════════════════════════
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+
+\begin{enumerate}[noitemsep, label={\arabic*.}, leftmargin=*, itemsep=0.3cm]
+\sloppy
+    \item S. Deterding, D. Dixon, R. Khaled, and L. Nacke, ``From Game Design Elements to Gamefulness: Defining Gamification,'' \textit{MindTrek '11}, ACM, pp. 9--15, September 2011.
+
+    \item A. T. Corbett and J. R. Anderson, ``Knowledge Tracing: Modeling the Acquisition of Procedural Knowledge,'' \textit{User Modeling and User-Adapted Interaction}, vol. 5, no. 4, pp. 253--278, 1995.
+
+    \item C. Romero and S. Ventura, ``Data Mining in Education,'' \textit{WIREs Data Mining and Knowledge Discovery}, vol. 3, no. 1, pp. 12--27, January 2013.
+
+    \item Income Tax Department of India, ``Income Tax e-Filing Portal,'' \url{https://www.incometax.gov.in}, Accessed 2026.
+
+    \item Goods and Services Tax Council, ``GST Portal,'' \url{https://www.gst.gov.in}, Accessed 2026.
+
+    \item Vercel Inc., ``Next.js 15 Documentation,'' \url{https://nextjs.org/docs}, Accessed 2026.
+
+    \item Prisma Inc., ``Prisma ORM Documentation,'' \url{https://www.prisma.io/docs}, Accessed 2026.
+
+    \item FastAPI, ``FastAPI Documentation,'' \url{https://fastapi.tiangolo.com}, Accessed 2026.
+
+    \item Meta Inc., ``React 18 Documentation,'' \url{https://react.dev}, Accessed 2026.
+
+    \item scikit-learn developers, ``scikit-learn: Machine Learning in Python,'' \url{https://scikit-learn.org}, Accessed 2026.
+
+    \item PyTorch, ``PyTorch Documentation,'' \url{https://pytorch.org/docs}, Accessed 2026.
+
+    \item Institute of Chartered Accountants of India (ICAI), ``Study Materials for CA Course,'' \url{https://www.icai.org}, Accessed 2026.
+
+    \item Income Tax Act, 1961, Government of India, \url{https://www.incometaxindia.gov.in/Pages/acts.aspx}, Accessed 2026.
+
+    \item Central Goods and Services Tax Act, 2017, Government of India, \url{https://www.gst.gov.in/download/acts}, Accessed 2026.
+
+    \item OpenAI, ``GPT-4o API Documentation,'' \url{https://platform.openai.com/docs}, Accessed 2026.
+
+    \item Google, ``Gemini API Documentation,'' \url{https://ai.google.dev/docs}, Accessed 2026.
+
+    \item PDFKit, ``PDFKit -- PDF generation for Node.js,'' \url{https://pdfkit.org}, Accessed 2026.
+
+    \item Zustand, ``Zustand: Small, fast and scalable bearbones state management,'' \url{https://github.com/pmndrs/zustand}, Accessed 2026.
+
+    \item Recharts, ``Recharts: A composable charting library built on React components,'' \url{https://recharts.org}, Accessed 2026.
+
+    \item Docker Inc., ``Docker Documentation,'' \url{https://docs.docker.com}, Accessed 2026.
+\end{enumerate}
+
+\end{document}

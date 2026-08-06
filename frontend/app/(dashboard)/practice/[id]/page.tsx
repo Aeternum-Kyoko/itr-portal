@@ -2,9 +2,9 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { casesApi, attemptsApi, taxApi } from '@/lib/api';
+import { casesApi, attemptsApi, taxApi, mlApi } from '@/lib/api';
 import { formatCurrency } from '@/lib/utils';
-import { ChevronRight, ChevronLeft, Check, Loader2, AlertCircle } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Check, Loader2, AlertCircle, Lightbulb } from 'lucide-react';
 
 const STEPS = ['Income Sources', 'Salary Details', 'Deductions', 'Tax Calculation', 'Review & Submit'];
 const DEDUCTION_SECTIONS = ['80C', '80D', '80CCD(1B)', '24b', '80TTA', '80E', '80G', '80EEA', 'Other'];
@@ -46,6 +46,8 @@ export default function PracticeCasePage() {
   const [deductionAmounts, setDeductionAmounts] = useState<Record<string, number>>({});
   const [selectedRegime, setSelectedRegime] = useState<'OLD' | 'NEW'>('OLD');
   const [taxResult, setTaxResult] = useState<Record<string, unknown> | null>(null);
+  const [hint, setHint] = useState<string | null>(null);
+  const [hintLoading, setHintLoading] = useState(false);
 
   useEffect(() => {
     const init = async () => {
@@ -97,6 +99,26 @@ export default function PracticeCasePage() {
       console.error('Tax calculation failed', err);
     }
   }, [caseData, salaryForm, deductionAmounts]);
+
+  const fetchHint = async () => {
+    setHintLoading(true);
+    setHint(null);
+    try {
+      const stepNames = ['income_sources', 'salary_details', 'deductions', 'tax_calculation', 'review_submit'];
+      const res = await mlApi.generateHint({
+        wizardStep: stepNames[currentStep],
+        caseId: id,
+        currentData: { selectedSources, salaryForm, deductionClassification, selectedRegime },
+      });
+      setHint(res.data.data?.hint || res.data.data?.explanation || 'No hint available for this step.');
+    } catch {
+      setHint('Hint service unavailable. Try reviewing the case description carefully.');
+    } finally {
+      setHintLoading(false);
+    }
+  };
+
+  useEffect(() => { setHint(null); }, [currentStep]);
 
   useEffect(() => {
     if (currentStep === 3) calculateTax();
@@ -167,6 +189,27 @@ export default function PracticeCasePage() {
         ))}
       </div>
       <p className="text-center text-sm font-medium mb-6 text-indigo-300">{STEPS[currentStep]}</p>
+
+      {/* Hint Section */}
+      <div className="mb-4">
+        {hint ? (
+          <div className="glass rounded-xl p-4 border border-amber-500/30 bg-amber-500/5">
+            <div className="flex items-start gap-3">
+              <Lightbulb className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <p className="text-sm text-amber-200 leading-relaxed">{hint}</p>
+                <button onClick={() => setHint(null)} className="text-xs text-muted-foreground hover:text-foreground mt-2">Dismiss</button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <button onClick={fetchHint} disabled={hintLoading}
+            className="flex items-center gap-2 text-xs text-amber-400 hover:text-amber-300 disabled:opacity-50 transition-colors">
+            {hintLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Lightbulb className="w-3.5 h-3.5" />}
+            {hintLoading ? 'Getting hint...' : 'Get a hint for this step'}
+          </button>
+        )}
+      </div>
 
       {/* Step Content */}
       <div className="glass rounded-2xl p-6 border border-white/10 mb-6 min-h-[400px]">
@@ -363,7 +406,7 @@ export default function PracticeCasePage() {
           </button>
         ) : (
           <button onClick={handleSubmit} disabled={submitting}
-            className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 disabled:opacity-50 text-white rounded-xl text-sm font-semibold transition-all">
+            className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:from-green-700 hover:to-emerald-700 disabled:opacity-50 text-white rounded-xl text-sm font-semibold transition-all">
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
             Submit for Assessment
           </button>

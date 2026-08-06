@@ -10,6 +10,8 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
 enum Role {
   STUDENT
   ADMIN
@@ -43,7 +45,86 @@ enum TaxRegime {
 enum AssessmentYear {
   AY_2024_25
   AY_2025_26
+  AY_2026_27
 }
+
+enum PracticeCategory {
+  ITR
+  GST
+}
+
+enum ItrFormType {
+  ITR_1
+  ITR_2
+  ITR_3
+  ITR_4
+  ITR_5
+  ITR_6
+  ITR_7
+}
+
+enum GstReturnType {
+  GSTR_1
+  GSTR_3B
+  GSTR_4
+  GSTR_9
+  GSTR_9C
+}
+
+enum GstTaxType {
+  CGST
+  SGST
+  IGST
+  CESS
+}
+
+enum GstSupplyType {
+  B2B
+  B2C
+  EXPORT
+  RCM
+  DEEMED_EXPORT
+}
+
+enum HsnType {
+  GOODS
+  SERVICES
+}
+
+enum FilingModule {
+  ITR
+  GST
+  BOTH
+}
+
+enum ChallengeType {
+  ITR_SPEED
+  GST_MARATHON
+  DEDUCTION_DETECTIVE
+  QUIZ_SPRINT
+  NOTICE_NINJA
+  CASE_STUDY_MASTER
+  MIXED
+}
+
+enum LessonType {
+  ARTICLE
+  VIDEO
+  INTERACTIVE
+  QUIZ
+  PRACTICE
+}
+
+enum RankTier {
+  BRONZE
+  SILVER
+  GOLD
+  PLATINUM
+  DIAMOND
+  MASTER
+}
+
+// ─── User & Auth ────────────────────────────────────────────────────────────
 
 model User {
   id            String    @id @default(uuid())
@@ -59,11 +140,21 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  attempts      PracticeAttempt[]
-  quizAttempts  QuizAttempt[]
-  userBadges    UserBadge[]
-  reports       Report[]
-  refreshTokens RefreshToken[]
+  attempts         PracticeAttempt[]
+  gstAttempts      GstAttempt[]
+  quizAttempts     QuizAttempt[]
+  userBadges       UserBadge[]
+  reports          Report[]
+  refreshTokens    RefreshToken[]
+  learningProgress UserLearningProgress[]
+  mlPredictions    MLPrediction[]
+  learningProfile  UserLearningProfile?
+  recommendationFeedback RecommendationFeedback[]
+  caseStudyAttempts CaseStudyAttempt[]
+  challengeAttempts ChallengeAttempt[]
+  seasonRanks       UserSeasonRank[]
+  certificates      Certificate[]
+  pathProgress      UserPathProgress[]
 
   @@map("users")
 }
@@ -79,92 +170,224 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
+model UserLearningProgress {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  module          FilingModule @default(ITR)
+  totalAttempts   Int      @default(0)
+  completedCount  Int      @default(0)
+  avgScore        Float    @default(0)
+  lastAttemptAt   DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, module])
+  @@map("user_learning_progress")
+}
+
+// ─── Income Tax (ITR) ───────────────────────────────────────────────────────
+
 model TaxRule {
-  id             String         @id @default(uuid())
-  assessmentYear AssessmentYear
-  regime         TaxRegime
-  slabs          Json           // [{min, max, rate}]
-  surchargeRules Json           // [{min, max, rate}]
-  cessRate       Float          @default(4.0)
-  standardDeduction Float      @default(0)
-  section80CLimit Float        @default(150000)
-  section80DLimit Json         // {self, senior, parents, seniorParents}
-  npsAdditionalLimit Float     @default(50000)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  id                String         @id @default(uuid())
+  assessmentYear    AssessmentYear
+  regime            TaxRegime
+  slabs             Json           // [{min, max, rate}]
+  surchargeRules    Json           // [{min, max, rate}]
+  cessRate          Float          @default(4.0)
+  standardDeduction Float          @default(0)
+  section80CLimit   Float          @default(150000)
+  section80DLimit   Json           // {self, senior, parents, seniorParents}
+  npsAdditionalLimit Float        @default(50000)
+  rebate87ALimit    Float          @default(12500)
+  rebate87AIncomeLimit Float      @default(500000)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
   @@unique([assessmentYear, regime])
   @@map("tax_rules")
 }
 
+model ItrForm {
+  id              String       @id @default(uuid())
+  formType        ItrFormType  @unique
+  title           String
+  description     String
+  applicableFor   String       // Who should file this form
+  incomeSources   String[]     // Which income heads are supported
+  keySchedules    String[]     // Main schedules in the form
+  difficulty      Difficulty   @default(BEGINNER)
+  isPublished     Boolean      @default(true)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  practiceCases   PracticeCase[]
+
+  @@map("itr_forms")
+}
+
 model PracticeCase {
-  id             String         @id @default(uuid())
+  id             String           @id @default(uuid())
   title          String
   description    String
-  difficulty     Difficulty     @default(BEGINNER)
-  assessmentYear AssessmentYear @default(AY_2025_26)
-  incomeData     Json           // Provided income scenario
-  correctAnswers Json           // Correct classification, deductions, tax
-  points         Int            @default(100)
+  category       PracticeCategory @default(ITR)
+  difficulty     Difficulty       @default(BEGINNER)
+  assessmentYear AssessmentYear   @default(AY_2025_26)
+  itrFormId      String?
+  itrForm        ItrForm?         @relation(fields: [itrFormId], references: [id])
+  incomeData     Json             // Provided income scenario
+  correctAnswers Json             // Correct classification, deductions, tax
+  points         Int              @default(100)
   tags           String[]
-  isPublished    Boolean        @default(true)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  isPublished    Boolean          @default(true)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
   attempts       PracticeAttempt[]
 
+  @@index([category, difficulty])
+  @@index([assessmentYear])
   @@map("practice_cases")
 }
 
 model PracticeAttempt {
-  id              String         @id @default(uuid())
-  userId          String
-  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  caseId          String
-  practiceCase    PracticeCase   @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  status          AttemptStatus  @default(IN_PROGRESS)
-  userAnswers     Json           // User's submitted answers
-  scoring         Json?          // Detailed scoring breakdown
-  totalScore      Float?
+  id               String         @id @default(uuid())
+  userId           String
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  caseId           String
+  practiceCase     PracticeCase   @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  status           AttemptStatus  @default(IN_PROGRESS)
+  userAnswers      Json           // User's submitted answers
+  scoring          Json?          // Detailed scoring breakdown
+  totalScore       Float?
   timeTakenSeconds Int?
-  selectedRegime  TaxRegime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  completedAt     DateTime?
+  selectedRegime   TaxRegime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  completedAt      DateTime?
 
-  incomeEntries   IncomeEntry[]
-  deductions      DeductionEntry[]
-  reports         Report[]
+  incomeEntries    IncomeEntry[]
+  deductions       DeductionEntry[]
+  reports          Report[]
 
+  @@index([userId, status])
+  @@index([caseId])
   @@map("practice_attempts")
 }
 
 model IncomeEntry {
-  id          String         @id @default(uuid())
-  attemptId   String
-  attempt     PracticeAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  type        IncomeType
-  data        Json           // Form data for this income type
-  grossAmount Float
+  id            String          @id @default(uuid())
+  attemptId     String
+  attempt       PracticeAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  type          IncomeType
+  data          Json            // Form data for this income type
+  grossAmount   Float
   taxableAmount Float
-  createdAt   DateTime       @default(now())
+  createdAt     DateTime        @default(now())
 
   @@map("income_entries")
 }
 
 model DeductionEntry {
-  id          String         @id @default(uuid())
-  attemptId   String
-  attempt     PracticeAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  section     String         // e.g. "80C", "80D", "24b"
-  description String
-  amount      Float
-  isCorrect   Boolean?
+  id             String          @id @default(uuid())
+  attemptId      String
+  attempt        PracticeAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  section        String          // e.g. "80C", "80D", "24b"
+  description    String
+  amount         Float
+  isCorrect      Boolean?
   correctSection String?
-  createdAt   DateTime       @default(now())
+  createdAt      DateTime        @default(now())
 
   @@map("deduction_entries")
 }
+
+// ─── GST Module ─────────────────────────────────────────────────────────────
+
+model GstTaxRule {
+  id            String   @id @default(uuid())
+  financialYear String   // e.g. "2024-25", "2025-26"
+  cgstRate      Float    @default(0)
+  sgstRate      Float    @default(0)
+  igstRate      Float    @default(0)
+  cessRate      Float    @default(0)
+  description   String
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  hsnCodes      HsnCode[]
+
+  @@map("gst_tax_rules")
+}
+
+model HsnCode {
+  id           String      @id @default(uuid())
+  code         String      @unique
+  description  String
+  type         HsnType     @default(GOODS)
+  cgstRate     Float       @default(0)
+  sgstRate     Float       @default(0)
+  igstRate     Float       @default(0)
+  cessRate     Float       @default(0)
+  isReverseCharge Boolean  @default(false)
+  gstTaxRuleId String?
+  gstTaxRule   GstTaxRule? @relation(fields: [gstTaxRuleId], references: [id])
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@map("hsn_codes")
+}
+
+model GstPracticeCase {
+  id             String        @id @default(uuid())
+  title          String
+  description    String
+  returnType     GstReturnType @default(GSTR_3B)
+  difficulty     Difficulty    @default(BEGINNER)
+  financialYear  String        @default("2024-25")
+  gstin          String        // Mock GSTIN
+  businessName   String
+  businessType   String        // Regular, Composition, etc.
+  isInterState   Boolean       @default(false)
+  caseData       Json          // Input supplies, purchases, ITC data
+  correctAnswers Json          // Correct GST calculation, return filing
+  points         Int           @default(100)
+  tags           String[]
+  isPublished    Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  attempts       GstAttempt[]
+
+  @@index([returnType, difficulty])
+  @@map("gst_practice_cases")
+}
+
+model GstAttempt {
+  id               String        @id @default(uuid())
+  userId           String
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  caseId           String
+  gstPracticeCase  GstPracticeCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  status           AttemptStatus @default(IN_PROGRESS)
+  returnType       GstReturnType @default(GSTR_3B)
+  userAnswers      Json          // User's filed return data
+  scoring          Json?         // Detailed scoring breakdown
+  totalScore       Float?
+  timeTakenSeconds Int?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  completedAt      DateTime?
+
+  reports          Report[]
+
+  @@index([userId, status])
+  @@index([caseId])
+  @@map("gst_attempts")
+}
+
+// ─── Content (Articles, Quiz, Badges) ───────────────────────────────────────
 
 model Article {
   id          String   @id @default(uuid())
@@ -173,6 +396,7 @@ model Article {
   content     String   @db.Text
   summary     String
   category    String
+  module      FilingModule @default(ITR)
   tags        String[]
   readTimeMin Int      @default(5)
   isPublished Boolean  @default(true)
@@ -183,17 +407,18 @@ model Article {
 }
 
 model QuizQuestion {
-  id            String   @id @default(uuid())
+  id            String       @id @default(uuid())
   question      String
-  options       Json     // string[]
-  correctAnswer Int      // index of correct option
+  options       Json         // string[]
+  correctAnswer Int          // index of correct option
   explanation   String
   category      String
-  difficulty    Difficulty @default(BEGINNER)
-  points        Int      @default(10)
-  isActive      Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  module        FilingModule @default(ITR)
+  difficulty    Difficulty   @default(BEGINNER)
+  points        Int          @default(10)
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   attempts      QuizAttempt[]
 
@@ -211,6 +436,7 @@ model QuizAttempt {
   timeTakenSec   Int?
   createdAt      DateTime     @default(now())
 
+  @@index([userId])
   @@map("quiz_attempts")
 }
 
@@ -221,6 +447,7 @@ model Badge {
   icon        String
   xpRequired  Int
   category    String    @default("achievement")
+  module      FilingModule @default(BOTH)
   createdAt   DateTime  @default(now())
 
   userBadges  UserBadge[]
@@ -240,15 +467,271 @@ model UserBadge {
   @@map("user_badges")
 }
 
+// ─── Reports ────────────────────────────────────────────────────────────────
+
 model Report {
-  id          String          @id @default(uuid())
+  id          String           @id @default(uuid())
   userId      String
-  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   attemptId   String?
-  attempt     PracticeAttempt? @relation(fields: [attemptId], references: [id])
+  attempt     PracticeAttempt? @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  gstAttemptId String?
+  gstAttempt  GstAttempt?      @relation(fields: [gstAttemptId], references: [id], onDelete: Cascade)
+  module      FilingModule     @default(ITR)
   fileName    String
   filePath    String
-  createdAt   DateTime        @default(now())
+  createdAt   DateTime         @default(now())
 
   @@map("reports")
+}
+
+// ─── ML / AI Models ─────────────────────────────────────────────────────────
+
+model MLPrediction {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  predictionType String   // SCORE, EXAM_READINESS, WEAK_AREAS, FORECAST
+  caseId         String?
+  predictedScore Float?
+  confidence     Float?
+  modelVersion   String
+  features       Json
+  createdAt      DateTime @default(now())
+
+  @@index([userId, predictionType])
+  @@map("ml_predictions")
+}
+
+model AIContent {
+  id            String    @id @default(uuid())
+  type          String    // QUIZ_QUESTION, PRACTICE_CASE, EXPLANATION, HINT
+  status        String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  content       Json
+  sourceModel   String    // "nlp-template", "gpt-4o", "gemini-pro"
+  qualityScore  Float?
+  createdBy     String?
+  reviewedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([type, status])
+  @@map("ai_content")
+}
+
+model UserLearningProfile {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clusterId           Int?
+  clusterLabel        String?
+  riskScore           Float    @default(0)
+  examReadiness       Float?
+  skillVector         Json?
+  preferredDifficulty String?
+  learningStyle       String?
+  lastComputedAt      DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@map("user_learning_profiles")
+}
+
+model RecommendationFeedback {
+  id                  String   @id @default(uuid())
+  userId              String
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recommendationType  String   // CASE, LESSON, PATH, QUIZ
+  itemId              String
+  rating              Int      // 1 = thumbs up, -1 = thumbs down
+  comment             String?
+  createdAt           DateTime @default(now())
+
+  @@index([userId])
+  @@map("recommendation_feedback")
+}
+
+// ─── CA Simulation Models (Phase 4) ──────────────────────────────────────────
+
+model CaseStudy {
+  id              String   @id @default(uuid())
+  tier            Int      // 1-5 (Beginner to Expert)
+  title           String
+  category        String   // ITR or GST or COMBINED
+  narrative       String   // Case story/briefing
+  clientDetails   Json     // Client profile data
+  financialData   Json     // Income, deductions, GST data
+  correctAnswers  Json     // Ground truth for assessment
+  assessmentRubric Json    // Step-by-step marking scheme
+  notices         Json     // Pre-generated notices (if any)
+  estimatedTime   Int      @default(30) // minutes
+  isPublished     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  attempts        CaseStudyAttempt[]
+
+  @@index([tier, isPublished])
+  @@map("case_studies")
+}
+
+model CaseStudyAttempt {
+  id              String   @id @default(uuid())
+  caseStudyId     String
+  caseStudy       CaseStudy @relation(fields: [caseStudyId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status          String   @default("IN_PROGRESS") // IN_PROGRESS, SUBMITTED
+  userAnswers     Json?
+  stepProgress    Json?
+  score           Float?
+  rubricScores    Json?
+  mistakes        Json?
+  examinerComments String?
+  strengths       String[]
+  improvements    String[]
+  timeTaken       Int      @default(0) // seconds
+  submittedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId, status])
+  @@index([caseStudyId])
+  @@map("case_study_attempts")
+}
+
+model DailyChallenge {
+  id           String        @id @default(uuid())
+  date         DateTime      @default(now())
+  type         ChallengeType
+  title        String
+  description  String
+  caseIds      String[]
+  questionIds  String[]
+  xpReward     Int           @default(100)
+  difficulty   Difficulty    @default(BEGINNER)
+  participants Int           @default(0)
+  avgScore     Float?
+  createdAt    DateTime      @default(now())
+
+  attempts     ChallengeAttempt[]
+
+  @@index([date])
+  @@map("daily_challenges")
+}
+
+model ChallengeAttempt {
+  id            String         @id @default(uuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challengeId   String
+  challenge     DailyChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  score         Float
+  timeTakenSec  Int?
+  completedAt   DateTime       @default(now())
+
+  @@unique([userId, challengeId])
+  @@index([userId])
+  @@map("challenge_attempts")
+}
+
+model Season {
+  id          String   @id @default(uuid())
+  name        String
+  theme       String
+  startDate   DateTime @default(now())
+  endDate     DateTime
+  rewards     Json?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  userRanks   UserSeasonRank[]
+
+  @@map("seasons")
+}
+
+model UserSeasonRank {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  seasonId  String
+  season    Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  rank      Int?
+  seasonXP  Int      @default(0)
+  tier      RankTier @default(BRONZE)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, seasonId])
+  @@index([seasonId, seasonXP])
+  @@map("user_season_ranks")
+}
+
+model Certificate {
+  id                String   @id @default(uuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type              String
+  title             String
+  score             Float?
+  certificateNumber String   @unique
+  issuedAt          DateTime @default(now())
+
+  @@index([userId])
+  @@map("certificates")
+}
+
+// ─── Learning Path Models (Phase 6) ──────────────────────────────────────────
+
+model LearningPath {
+  id             String   @id @default(uuid())
+  title          String
+  description    String
+  module         FilingModule @default(BOTH)
+  difficulty     Difficulty @default(BEGINNER)
+  totalLessons   Int      @default(0)
+  estimatedHours Float    @default(1)
+  isPublished    Boolean  @default(true)
+  prerequisites  String[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  lessons        Lesson[]
+  userProgress   UserPathProgress[]
+
+  @@map("learning_paths")
+}
+
+model Lesson {
+  id          String   @id @default(uuid())
+  pathId      String
+  path        LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+  order       Int
+  title       String
+  type        LessonType
+  contentId   String?
+  content     String?
+  duration    Int      @default(10)
+  isRequired  Boolean  @default(true)
+  xpReward    Int      @default(50)
+  createdAt   DateTime @default(now())
+
+  @@index([pathId, order])
+  @@map("lessons")
+}
+
+model UserPathProgress {
+  id               String   @id @default(uuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pathId           String
+  path             LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+  currentLessonId  String?
+  completedLessons String[] @default([])
+  startedAt        DateTime @default(now())
+  completedAt      DateTime?
+  progressPercent  Int      @default(0)
+
+  @@unique([userId, pathId])
+  @@index([userId])
+  @@map("user_path_progress")
 }

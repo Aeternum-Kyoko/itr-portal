@@ -4,26 +4,49 @@
 
 @layer base {
   :root {
-    --background: 224 71% 4%;
-    --foreground: 210 40% 98%;
-    --card: 224 71% 6%;
-    --card-foreground: 210 40% 98%;
-    --popover: 224 71% 6%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 238 84% 67%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 238 84% 67%;
-    --radius: 1rem;
+    /* Apple Pro dark — near-black neutral surfaces, hairline borders, one accent */
+    --background: 0 0% 4%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 96%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 211 100% 50%;            /* Apple system blue #0A84FF */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 11%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 0 0% 11%;
+    --muted-foreground: 0 0% 58%;
+    --accent: 0 0% 12%;
+    --accent-foreground: 0 0% 96%;
+    --destructive: 3 100% 61%;           /* Apple system red #FF453A */
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 15%;
+    --input: 0 0% 13%;
+    --ring: 211 100% 50%;
+    --radius: 0.875rem;
+  }
+
+  .light {
+    --background: 240 5% 96%;            /* Apple canvas #f5f5f7 */
+    --foreground: 240 6% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 6% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 6% 10%;
+    --primary: 211 100% 45%;             /* #0071e3 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 93%;
+    --secondary-foreground: 240 6% 10%;
+    --muted: 240 5% 93%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 92%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 3 100% 59%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 88%;
+    --input: 240 6% 90%;
+    --ring: 211 100% 45%;
   }
 }
 
@@ -32,298 +55,255 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased selection:bg-indigo-500/30 selection:text-indigo-200;
-    font-feature-settings: "rlig" 1, "calt" 1;
-    background-image: 
-      radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
-      radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.12) 0px, transparent 50%),
-      radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.08) 0px, transparent 50%);
-    background-attachment: fixed;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1, "cv11" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: hsl(var(--primary) / 0.25);
+  }
+  h1, h2, h3, h4 {
+    letter-spacing: -0.022em;
+    font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-/* Custom sleek scrollbar */
+/* Quiet macOS-style scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(8px);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.3);
-  border-radius: 4px;
-  border: 2px solid rgba(15, 23, 42, 0.6);
+  background: hsl(var(--foreground) / 0.14);
+  border-radius: 5px;
+  border: 2.5px solid transparent;
+  background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.6);
+  background: hsl(var(--foreground) / 0.28);
+  background-clip: content-box;
+  border: 2.5px solid transparent;
 }
 
 /* ─────────────────────────────────────────────────────────────
-   ✨ GLASSMORPHISM DESIGN SYSTEM
+   SURFACES — solid, hairline borders, whisper shadows (macOS Pro apps)
+   Class names kept for compatibility; visuals redefined.
    ───────────────────────────────────────────────────────────── */
 
 .glass {
-  background: rgba(15, 23, 42, 0.55);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .glass-card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
-  backdrop-filter: blur(20px) saturate(190%);
-  -webkit-backdrop-filter: blur(20px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 
-    0 20px 50px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
 }
 
 .glass-panel {
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(24px) saturate(200%);
-  -webkit-backdrop-filter: blur(24px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 
-    0 30px 60px -12px rgba(0, 0, 0, 0.5),
-    inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  background: hsl(var(--background) / 0.86);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid hsl(var(--border));
 }
 
 .glass-pill {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: hsl(var(--secondary));
+  border: 1px solid hsl(var(--border));
 }
 
-/* Glass glowing borders */
+/* Tinted borders — quiet, no glow */
 .glass-glow-indigo {
-  border-color: rgba(99, 102, 241, 0.4);
-  box-shadow: 0 0 25px rgba(99, 102, 241, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border-color: hsl(var(--primary) / 0.45);
 }
 
 .glass-glow-purple {
-  border-color: rgba(168, 85, 247, 0.4);
-  box-shadow: 0 0 25px rgba(168, 85, 247, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border-color: hsl(var(--primary) / 0.45);
 }
 
 .glass-glow-amber {
-  border-color: rgba(245, 158, 11, 0.4);
-  box-shadow: 0 0 25px rgba(245, 158, 11, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 159, 10, 0.4);
 }
 
 /* ─────────────────────────────────────────────────────────────
-   🎮 REAL TACTILE 3D GLASS BUTTONS
+   BUTTONS — solid, precise, scale-on-press (Apple HIG)
    ───────────────────────────────────────────────────────────── */
 
-/* Primary Glossy Indigo-Purple 3D Button */
 .btn-real-primary {
-  position: relative;
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 50%, #4338ca 100%);
-  color: #ffffff;
-  font-weight: 600;
-  border-radius: 0.85rem;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 
-    0 10px 25px -5px rgba(99, 102, 241, 0.5),
-    0 4px 10px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.2);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: hidden;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 500;
+  border-radius: 980px;
+  border: none;
+  transition: background 0.2s ease, transform 0.15s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease;
   cursor: pointer;
-}
-
-.btn-real-primary::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 45%;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 100%);
-  pointer-events: none;
-  border-radius: 0.85rem 0.85rem 0 0;
 }
 
 .btn-real-primary:hover {
-  transform: translateY(-2px);
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #4338ca 100%);
-  box-shadow: 
-    0 15px 30px -5px rgba(99, 102, 241, 0.7),
-    0 8px 15px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: hsl(var(--primary) / 0.85);
 }
 
 .btn-real-primary:active {
-  transform: translateY(1px) scale(0.98);
-  box-shadow: 
-    0 5px 15px -3px rgba(99, 102, 241, 0.4),
-    inset 0 2px 4px rgba(0, 0, 0, 0.3);
+  transform: scale(0.97);
 }
 
-/* Warm Golden Amber 3D Button */
 .btn-real-amber {
-  position: relative;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
-  color: #ffffff;
-  font-weight: 700;
-  border-radius: 0.85rem;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 
-    0 10px 25px -5px rgba(245, 158, 11, 0.5),
-    0 4px 10px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.25);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: hidden;
+  background: #ff9f0a;
+  color: #1d1d1f;
+  font-weight: 500;
+  border-radius: 980px;
+  border: none;
+  transition: background 0.2s ease, transform 0.15s cubic-bezier(0.32, 0.72, 0, 1);
   cursor: pointer;
 }
 
-.btn-real-amber::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 45%;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%);
-  pointer-events: none;
-  border-radius: 0.85rem 0.85rem 0 0;
-}
-
 .btn-real-amber:hover {
-  transform: translateY(-2px);
-  box-shadow: 
-    0 15px 30px -5px rgba(245, 158, 11, 0.7),
-    0 8px 15px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: #ffb340;
 }
 
 .btn-real-amber:active {
-  transform: translateY(1px) scale(0.98);
-  box-shadow: 
-    0 5px 15px -3px rgba(245, 158, 11, 0.4),
-    inset 0 2px 4px rgba(0, 0, 0, 0.3);
+  transform: scale(0.97);
 }
 
-/* Glass Tactile Secondary Button */
 .btn-real-secondary {
-  position: relative;
-  background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--foreground);
-  font-weight: 600;
-  border-radius: 0.85rem;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 
-    0 8px 20px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  transition: all 0.2s ease;
+  background: hsl(var(--secondary));
+  color: hsl(var(--foreground));
+  font-weight: 500;
+  border-radius: 980px;
+  border: 1px solid hsl(var(--border));
+  transition: background 0.2s ease, transform 0.15s cubic-bezier(0.32, 0.72, 0, 1);
   cursor: pointer;
 }
 
 .btn-real-secondary:hover {
-  transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(99, 102, 241, 0.4);
-  box-shadow: 
-    0 12px 25px rgba(0, 0, 0, 0.4),
-    0 0 15px rgba(99, 102, 241, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: hsl(var(--accent));
 }
 
 .btn-real-secondary:active {
-  transform: translateY(1px);
-  background: rgba(255, 255, 255, 0.04);
+  transform: scale(0.97);
 }
 
-/* Emerald Green 3D Button */
 .btn-real-emerald {
-  position: relative;
-  background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
-  color: #ffffff;
-  font-weight: 700;
-  border-radius: 0.85rem;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 
-    0 10px 25px -5px rgba(16, 185, 129, 0.5),
-    0 4px 10px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  transition: all 0.2s ease;
-  overflow: hidden;
+  background: #30d158;
+  color: #1d1d1f;
+  font-weight: 500;
+  border-radius: 980px;
+  border: none;
+  transition: background 0.2s ease, transform 0.15s cubic-bezier(0.32, 0.72, 0, 1);
   cursor: pointer;
 }
 
-.btn-real-emerald::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 45%;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%);
-  pointer-events: none;
-}
-
 .btn-real-emerald:hover {
-  transform: translateY(-2px);
-  box-shadow: 
-    0 15px 30px -5px rgba(16, 185, 129, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: #4ade80;
 }
 
 .btn-real-emerald:active {
-  transform: translateY(1px) scale(0.98);
+  transform: scale(0.97);
 }
 
 /* ─────────────────────────────────────────────────────────────
-   ✨ DYNAMIC GRADIENTS & ANIMATIONS
+   TYPOGRAPHY ACCENTS & MOTION — restraint over spectacle
    ───────────────────────────────────────────────────────────── */
 
+/* Rainbow gradient text → solid foreground. Hierarchy comes from size/weight, not color. */
 .gradient-text {
-  background: linear-gradient(135deg, #a5b4fc 0%, #6366f1 35%, #c084fc 70%, #38bdf8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: hsl(var(--foreground));
 }
 
 .gradient-text-amber {
-  background: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #ea580c 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #ff9f0a;
 }
 
-/* Card hover animation with 3D feel */
+/* Card hover — border brightens, whisper of elevation. No levitation. */
 .glass-hover {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .glass-hover:hover {
-  transform: translateY(-4px) scale(1.01);
-  border-color: rgba(99, 102, 241, 0.4);
-  box-shadow: 
-    0 25px 50px -12px rgba(99, 102, 241, 0.25),
-    0 0 20px rgba(99, 102, 241, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border-color: hsl(var(--foreground) / 0.22);
+  background: hsl(var(--accent));
 }
 
-/* Glowing Background Orbs */
+.card-hover {
+  transition: border-color 0.25s ease, transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.card-hover:hover {
+  border-color: hsl(var(--foreground) / 0.22);
+  transform: translateY(-1px);
+}
+
+/* Apple sheet curve for interactive elements */
+.spring-transition {
+  transition: all 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Hairline divider utility */
+.hairline {
+  border-color: hsl(var(--border));
+}
+
+/* Focus ring — visible, precise */
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Smooth opacity fade for page transitions */
+.page-fade {
+  animation: page-fade-in 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes page-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Number count-up animation */
+.count-up {
+  animation: count-up 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Background orbs retired — the canvas stays quiet */
 .glow-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.4;
-  pointer-events: none;
-  animation: pulse-glow 8s ease-in-out infinite alternate;
-}
-
-@keyframes pulse-glow {
-  0% { transform: scale(1) translate(0, 0); opacity: 0.3; }
-  50% { transform: scale(1.15) translate(20px, -20px); opacity: 0.5; }
-  100% { transform: scale(1) translate(-10px, 10px); opacity: 0.35; }
+  display: none;
 }
 
 /* Score ring animation */
 .score-ring {
   transition: stroke-dashoffset 1s ease-in-out;
+}
+
+/* Reduced motion — respect user preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .page-fade {
+    animation: none;
+  }
+  .active\:scale-\[0\.98\]:active {
+    transform: none;
+  }
 }

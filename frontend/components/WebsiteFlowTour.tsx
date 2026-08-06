@@ -39,14 +39,14 @@ export function WebsiteFlowTour({ autoOpen = false }: { autoOpen?: boolean }) {
   const { login, isAuthenticated } = useAuthStore();
 
   useEffect(() => {
-    const hasSeenTour = localStorage.getItem('itr_website_flow_seen');
+    const hasSeenTour = localStorage.getItem('caos_tour_seen');
     if (autoOpen || !hasSeenTour) {
       setIsOpen(true);
     }
   }, [autoOpen]);
 
   const handleClose = () => {
-    localStorage.setItem('itr_website_flow_seen', 'true');
+    localStorage.setItem('caos_tour_seen', 'true');
     setIsOpen(false);
   };
 
@@ -54,10 +54,10 @@ export function WebsiteFlowTour({ autoOpen = false }: { autoOpen?: boolean }) {
     setDemoLoginLoading(role);
     setLoginError('');
     try {
-      const email = role === 'ADMIN' ? 'admin@itrportal.com' : 'student@itrportal.com';
+      const email = role === 'ADMIN' ? 'admin@caos.edu' : 'student@caos.edu';
       const password = role === 'ADMIN' ? 'Admin@1234' : 'Student@1234';
       await login(email, password);
-      localStorage.setItem('itr_website_flow_seen', 'true');
+      localStorage.setItem('caos_tour_seen', 'true');
       setIsOpen(false);
       router.push('/dashboard');
     } catch (err: any) {
@@ -69,13 +69,13 @@ export function WebsiteFlowTour({ autoOpen = false }: { autoOpen?: boolean }) {
 
   const steps: FlowStep[] = [
     {
-      title: "Welcome to Indian ITR Portal",
+      title: "Welcome to CAOS",
       subtitle: "Your complete gamified Indian Income Tax practice & assessment platform.",
       badge: "Platform Overview",
       icon: <Sparkles className="w-8 h-8 text-indigo-400" />,
       content: (
         <div className="space-y-4 text-left">
-          <div className="p-4 rounded-xl glass-card border border-indigo-500/30 bg-gradient-to-r from-indigo-950/40 via-purple-950/40 to-background shadow-lg">
+          <div className="p-4 rounded-xl glass-card border border-indigo-500/30 bg-card shadow-lg">
             <h4 className="font-semibold text-indigo-300 mb-1 flex items-center gap-2 text-sm">
               <Zap className="w-4 h-4 text-amber-400 fill-amber-400" /> Key Educational Goals
             </h4>
@@ -128,7 +128,7 @@ export function WebsiteFlowTour({ autoOpen = false }: { autoOpen?: boolean }) {
                 <span className="text-xs font-bold text-indigo-300 px-2 py-0.5 rounded bg-indigo-500/20">Student Account</span>
                 <Play className="w-4 h-4 text-indigo-400 group-hover:translate-x-1 transition-transform" />
               </div>
-              <div className="font-bold text-sm text-foreground">student@itrportal.com</div>
+              <div className="font-bold text-sm text-foreground">student@caos.edu</div>
               <div className="text-[11px] text-muted-foreground mt-1">Full access to Practice Cases, Quizzes, XP & Badges.</div>
               {demoLoginLoading === 'STUDENT' && <div className="text-[10px] text-indigo-400 mt-2 animate-pulse font-medium">Logging in...</div>}
             </button>
@@ -142,7 +142,7 @@ export function WebsiteFlowTour({ autoOpen = false }: { autoOpen?: boolean }) {
                 <span className="text-xs font-bold text-purple-300 px-2 py-0.5 rounded bg-purple-500/20">Admin Panel</span>
                 <ShieldCheck className="w-4 h-4 text-purple-400 group-hover:translate-x-1 transition-transform" />
               </div>
-              <div className="font-bold text-sm text-foreground">admin@itrportal.com</div>
+              <div className="font-bold text-sm text-foreground">admin@caos.edu</div>
               <div className="text-[11px] text-muted-foreground mt-1">Manage tax rules, scenarios, quizzes & view user analytics.</div>
               {demoLoginLoading === 'ADMIN' && <div className="text-[10px] text-purple-400 mt-2 animate-pulse font-medium">Logging in...</div>}
             </button>
@@ -255,7 +255,7 @@ export function WebsiteFlowTour({ autoOpen = false }: { autoOpen?: boolean }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-fade-in">
           <div className="relative w-full max-w-lg glass-panel border border-white/20 rounded-2xl shadow-2xl overflow-hidden bg-card text-card-foreground">
             {/* Header / Progress bar */}
-            <div className="p-6 border-b border-white/10 bg-gradient-to-r from-indigo-950/60 via-purple-950/40 to-background">
+            <div className="p-6 border-b border-white/10 bg-card">
               <div className="flex items-center justify-between mb-4">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold border border-indigo-500/30">
                   {currentStepData.badge}
@@ -286,7 +286,7 @@ export function WebsiteFlowTour({ autoOpen = false }: { autoOpen?: boolean }) {
                     onClick={() => setCurrentStep(idx)}
                     className={`h-1.5 flex-1 rounded-full transition-all cursor-pointer ${
                       idx === currentStep
-                        ? 'bg-gradient-to-r from-indigo-400 to-purple-400 shadow-md shadow-indigo-500/50'
+                        ? 'bg-primary shadow-md shadow-indigo-500/50'
                         : idx < currentStep
                         ? 'bg-indigo-500/40'
                         : 'bg-white/10'

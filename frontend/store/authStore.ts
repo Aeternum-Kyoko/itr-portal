@@ -1,21 +1,11 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import { authApi } from '@/lib/api';
+import type { UserDto } from '@caos/contracts';
 
-interface User {
-  id: string;
-  email: string;
-  name: string;
-  role: 'STUDENT' | 'ADMIN';
-  xp: number;
-  level: number;
-  streak: number;
-  avatarUrl?: string;
-}
+type User = UserDto;
 
 interface AuthState {
   user: User | null;
-  accessToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
@@ -25,67 +15,51 @@ interface AuthState {
   setUser: (user: User) => void;
 }
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set, get) => ({
-      user: null,
-      accessToken: null,
-      isAuthenticated: false,
-      isLoading: false,
+export const useAuthStore = create<AuthState>()((set) => ({
+  user: null,
+  isAuthenticated: false,
+  isLoading: false,
 
-      login: async (email: string, password: string) => {
-        set({ isLoading: true });
-        try {
-          const res = await authApi.login({ email, password });
-          const { user, accessToken } = res.data.data;
-          localStorage.setItem('accessToken', accessToken);
-          set({ user, accessToken, isAuthenticated: true, isLoading: false });
-        } catch (err) {
-          set({ isLoading: false });
-          throw err;
-        }
-      },
+  login: async (email: string, password: string) => {
+    set({ isLoading: true });
+    try {
+      const res = await authApi.login({ email, password });
+      const { user } = res.data.data;
+      set({ user, isAuthenticated: true, isLoading: false });
+    } catch (err) {
+      set({ isLoading: false });
+      throw err;
+    }
+  },
 
-      register: async (email: string, name: string, password: string) => {
-        set({ isLoading: true });
-        try {
-          const res = await authApi.register({ email, name, password });
-          const { user, accessToken } = res.data.data;
-          localStorage.setItem('accessToken', accessToken);
-          set({ user, accessToken, isAuthenticated: true, isLoading: false });
-        } catch (err) {
-          set({ isLoading: false });
-          throw err;
-        }
-      },
+  register: async (email: string, name: string, password: string) => {
+    set({ isLoading: true });
+    try {
+      const res = await authApi.register({ email, name, password });
+      const { user } = res.data.data;
+      set({ user, isAuthenticated: true, isLoading: false });
+    } catch (err) {
+      set({ isLoading: false });
+      throw err;
+    }
+  },
 
-      logout: async () => {
-        try {
-          await authApi.logout();
-        } finally {
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-          set({ user: null, accessToken: null, isAuthenticated: false });
-        }
-      },
+  logout: async () => {
+    try {
+      await authApi.logout();
+    } finally {
+      set({ user: null, isAuthenticated: false });
+    }
+  },
 
-      loadUser: async () => {
-        const token = localStorage.getItem('accessToken');
-        if (!token) { set({ isAuthenticated: false }); return; }
-        try {
-          const res = await authApi.getMe();
-          set({ user: res.data.data, isAuthenticated: true, accessToken: token });
-        } catch {
-          localStorage.removeItem('accessToken');
-          set({ user: null, isAuthenticated: false, accessToken: null });
-        }
-      },
+  loadUser: async () => {
+    try {
+      const res = await authApi.getMe();
+      set({ user: res.data.data, isAuthenticated: true });
+    } catch {
+      set({ user: null, isAuthenticated: false });
+    }
+  },
 
-      setUser: (user: User) => set({ user }),
-    }),
-    {
-      name: 'auth-storage',
-      partialize: (state) => ({ accessToken: state.accessToken }),
-    },
-  ),
-);
+  setUser: (user: User) => set({ user }),
+}));

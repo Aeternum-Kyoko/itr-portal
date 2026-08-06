@@ -1,0 +1,12 @@
+node_modules
+dist
+logs
+uploads
+.env
+.env.local
+*.log
+.git
+.gitignore
+tests
+jest.config.js
+README.md

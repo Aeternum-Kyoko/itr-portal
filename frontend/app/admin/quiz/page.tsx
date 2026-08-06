@@ -111,7 +111,7 @@ export default function AdminQuizDashboard() {
                   </div>
                   <div className="w-full bg-white/5 h-2.5 rounded-full overflow-hidden border border-white/5">
                     <div
-                      className="bg-gradient-to-r from-amber-500 to-orange-500 h-full rounded-full transition-all duration-500"
+                      className="bg-amber-500 h-full rounded-full transition-all duration-500"
                       style={{ width: `${cat.accuracy}%` }}
                     />
                   </div>
@@ -146,7 +146,7 @@ export default function AdminQuizDashboard() {
                   </div>
                   <div className="w-full bg-white/5 h-2.5 rounded-full overflow-hidden border border-white/5">
                     <div
-                      className="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-500"
+                      className="bg-primary h-full rounded-full transition-all duration-500"
                       style={{ width: `${diff.accuracy}%` }}
                     />
                   </div>

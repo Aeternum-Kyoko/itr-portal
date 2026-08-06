@@ -22,13 +22,51 @@ services:
     restart: always
     env_file:
       - ./backend/.env
+    environment:
+      - ML_SERVICE_URL=http://ml-service:8000
     ports:
       - '5000:5000'
     depends_on:
       - postgres
+      - ml-service
     volumes:
       - ./backend:/app
       - /app/node_modules
 
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    container_name: itr_ml_service
+    restart: always
+    environment:
+      - ML_DATABASE_URL=postgresql://itr_user:itr_password@postgres:5432/itr_portal
+      - ML_PORT=8000
+      - ML_DEBUG=true
+      - ML_LLM_PROVIDER=${ML_LLM_PROVIDER:-none}
+      - ML_LLM_API_KEY=${ML_LLM_API_KEY:-}
+      - ML_LLM_MODEL=${ML_LLM_MODEL:-gpt-4o}
+    ports:
+      - '8000:8000'
+    depends_on:
+      - postgres
+    volumes:
+      - ./ml-service:/app
+      - ml_models:/app/models_store
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: itr_frontend
+    restart: always
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:5000/api
+    ports:
+      - '3000:3000'
+    depends_on:
+      - backend
+
 volumes:
   postgres_data:
+  ml_models:

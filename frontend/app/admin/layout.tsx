@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import Link from 'next/link';
-import { LayoutDashboard, Users, BookOpen, HelpCircle, FileText, Settings, ArrowLeft } from 'lucide-react';
+import { LayoutDashboard, Users, BookOpen, HelpCircle, FileText, Settings, ArrowLeft, Sparkles, BarChart3 } from 'lucide-react';
 
 const adminNav = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
@@ -13,6 +13,8 @@ const adminNav = [
   { href: '/admin/articles', label: 'Articles', icon: FileText },
   { href: '/admin/quiz', label: 'Quiz Questions', icon: HelpCircle },
   { href: '/admin/tax-rules', label: 'Tax Rules', icon: Settings },
+  { href: '/admin/ai-content', label: 'AI Content Studio', icon: Sparkles },
+  { href: '/admin/ml-analytics', label: 'ML Analytics', icon: BarChart3 },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -38,7 +40,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside className="fixed left-0 top-0 h-full w-56 glass border-r border-white/10 flex flex-col z-40">
         <div className="p-5 border-b border-white/10">
           <Link href="/" className="flex items-center gap-2 mb-1">
-            <div className="w-7 h-7 rounded bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white font-bold text-xs">A</div>
+            <div className="w-7 h-7 rounded bg-amber-500 flex items-center justify-center text-white font-bold text-xs">A</div>
             <span className="font-bold text-sm gradient-text">Admin Panel</span>
           </Link>
           <p className="text-xs text-muted-foreground">{user.name}</p>

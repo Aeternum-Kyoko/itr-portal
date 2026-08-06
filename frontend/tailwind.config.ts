@@ -35,7 +35,7 @@ module.exports = {
         'accordion-up': { from: { height: 'var(--radix-accordion-content-height)' }, to: { height: '0' } },
         'fade-in': { from: { opacity: '0', transform: 'translateY(10px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
         'slide-in': { from: { transform: 'translateX(-100%)' }, to: { transform: 'translateX(0)' } },
-        'pulse-glow': { '0%, 100%': { boxShadow: '0 0 5px rgba(99, 102, 241, 0.5)' }, '50%': { boxShadow: '0 0 20px rgba(99, 102, 241, 0.8)' } },
+        'pulse-glow': { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.65' } },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -44,7 +44,9 @@ module.exports = {
         'slide-in': 'slide-in 0.3s ease-out',
         'pulse-glow': 'pulse-glow 2s infinite',
       },
-      fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+      fontFamily: {
+        sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'SF Pro Text', 'Inter', 'system-ui', 'sans-serif'],
+      },
     },
   },
   plugins: [require('tailwindcss-animate')],

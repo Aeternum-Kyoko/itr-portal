@@ -16,7 +16,8 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@caos/contracts": ["../shared/index.ts"]
     }
   },
   "include": ["src/**/*"],
